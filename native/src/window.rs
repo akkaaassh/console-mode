@@ -314,8 +314,11 @@ pub fn make_borderless_fullscreen(h: isize) -> bool {
     }
 }
 
-/// Shows or hides the Windows taskbar on every screen.
+/// Shows or hides the Windows taskbar on every screen. While hidden it is also set to
+/// auto-hide, so the space it normally keeps free goes back to apps (no empty strip).
+/// The user's own auto-hide setting is remembered and put back.
 pub fn set_taskbar(visible: bool) {
+    taskbar_autohide(!visible);
     unsafe {
         let cmd = if visible { SW_SHOW } else { SW_HIDE };
         for cls in ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"] {
@@ -343,4 +346,71 @@ pub fn windows_of(pid: u32) -> Vec<isize> {
         }
     }
     out
+}
+
+const TB_KEY: &str = "Software\\ConsoleMode";
+
+fn taskbar_autohide(on: bool) {
+    use windows_sys::Win32::UI::Shell::{SHAppBarMessage, ABM_GETSTATE, ABM_SETSTATE, APPBARDATA};
+    const ABS_AUTOHIDE: u32 = 1;
+    unsafe {
+        let name = crate::util::wide("Shell_TrayWnd");
+        let tray = FindWindowW(name.as_ptr(), std::ptr::null());
+        if tray.is_null() {
+            return;
+        }
+        let mut abd: APPBARDATA = std::mem::zeroed();
+        abd.cbSize = std::mem::size_of::<APPBARDATA>() as u32;
+        abd.hWnd = tray;
+        let cur = SHAppBarMessage(ABM_GETSTATE, &mut abd) as u32;
+        let root = crate::reg::HKEY_CURRENT_USER;
+        if on {
+            // remember the user's setting once (survives a crash), then auto-hide
+            if crate::reg::read_dword(root, TB_KEY, "TaskbarState").is_none() {
+                crate::reg::write_dword(root, TB_KEY, "TaskbarState", cur);
+            }
+            if cur & ABS_AUTOHIDE == 0 {
+                abd.lParam = (cur | ABS_AUTOHIDE) as isize;
+                SHAppBarMessage(ABM_SETSTATE, &mut abd);
+            }
+        } else if let Some(saved) = crate::reg::read_dword(root, TB_KEY, "TaskbarState") {
+            if saved != cur {
+                abd.lParam = saved as isize;
+                SHAppBarMessage(ABM_SETSTATE, &mut abd);
+            }
+            crate::reg::delete_value(root, TB_KEY, "TaskbarState");
+        }
+    }
+}
+
+/// PC battery (laptops). None when there is no battery.
+#[derive(serde::Serialize, Clone, Debug)]
+pub struct PcBattery {
+    pub percent: u8,
+    pub plugged: bool,
+    pub charging: bool,
+    /// seconds left on battery, when Windows knows
+    pub secs_left: Option<u32>,
+    pub saver: bool,
+}
+
+pub fn pc_battery() -> Option<PcBattery> {
+    use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+    unsafe {
+        let mut st: SYSTEM_POWER_STATUS = std::mem::zeroed();
+        if GetSystemPowerStatus(&mut st) == 0 {
+            return None;
+        }
+        // 128 = no system battery, 255 = unknown
+        if st.BatteryFlag & 128 != 0 || st.BatteryFlag == 255 || st.BatteryLifePercent > 100 {
+            return None;
+        }
+        Some(PcBattery {
+            percent: st.BatteryLifePercent,
+            plugged: st.ACLineStatus == 1,
+            charging: st.BatteryFlag & 8 != 0,
+            secs_left: (st.BatteryLifeTime != u32::MAX).then_some(st.BatteryLifeTime),
+            saver: st.SystemStatusFlag == 1,
+        })
+    }
 }

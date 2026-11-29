@@ -22,3 +22,4 @@ pub mod art;
 pub mod capture;
 pub mod update;
 pub mod webapp;
+pub mod qr;

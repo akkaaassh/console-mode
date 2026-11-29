@@ -23,7 +23,17 @@ Windows SmartScreen may warn that the app is unrecognised, because the installer
 
 Works with Xbox-style controllers (XInput), including most third-party pads in XInput mode.
 
-## What it does (v0.6)
+## What it does (v0.7)
+
+New in v0.7:
+- The quick menu stays with the app or game it was opened over: closing it hands the controller straight back to the app, and if the launcher ever comes up by mistake, Guide brings the quick menu back over that app.
+- While Console Mode runs the taskbar is set to auto-hide, so full-screen apps use the whole screen with no empty strip. Your own taskbar setting comes back on the desktop and when you quit. The tray icon also has **Show taskbar**.
+- Apps open full screen: browsers with F11, Store apps with their own full-screen mode, other apps borderless.
+- Particles, animations and live stats pause while you're in a game or app.
+- Controller battery next to the clock (wireless controllers), and PC battery on laptops (Home and **Settings › TV & power**).
+- **Settings › Startup › Back up / Restore settings** saves everything except your Spotify sign-in to one file.
+- Easier Spotify setup with a QR code for the dashboard, and the SteamGridDB key moved to an optional Advanced spot.
+
 
 - Finds games from **Steam**, **Epic Games** and **GOG** (with Steam artwork), plus any game you add yourself.
 - Finds entertainment **apps** from the Start menu (Netflix, Prime Video, Spotify, YouTube, JioHotstar, VLC, Plex…).
@@ -58,7 +68,9 @@ Console Mode has its own menu sounds. In **Settings › Sounds** you can pick a 
 
 ### Connecting Spotify (optional, for the music panel)
 
-1. Open developer.spotify.com/dashboard and create an app.
+Play, pause, skip and volume work with any music app without this. Connecting adds Up next and Play / Shuffle, and needs Spotify Premium (Spotify only allows a few people per Client ID, so each person uses their own).
+
+1. Scan the QR code in **Settings › Music** (or open developer.spotify.com/dashboard) and create an app.
 2. Add the Redirect URI `http://127.0.0.1:43821/callback` and tick **Web API**.
 3. Copy the app's Client ID into **Settings › Music**, then press **Connect Spotify** and sign in.
 

@@ -46,12 +46,24 @@ const fn parse_build() -> u32 {
     n
 }
 
+/// The app the quick menu was last opened over. If the launcher ends up in front by
+/// accident while that app is still open, Guide brings the quick menu back over it.
+static OV_SESSION: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+
+/// Puts the taskbar back (and the user's own auto-hide setting); leaving for the desktop
+/// also ends the quick-menu session.
+fn show_taskbar() {
+    OV_SESSION.store(0, Ordering::SeqCst);
+    native::window::set_taskbar(true);
+}
+
 fn shared(app: &AppHandle) -> Arc<Shared> {
     app.state::<AppState>().shared.clone()
 }
 
 /// Shows the console full screen and gives it focus.
 fn bring_front(app: &AppHandle) {
+    OV_SESSION.store(0, Ordering::SeqCst);
     hide_osk(app);
     hide_overlay(app);
     native::window::set_taskbar(false);
@@ -248,7 +260,7 @@ fn set_mode(state: State<AppState>, mode: String) {
 
 #[tauri::command]
 fn go_desktop(app: AppHandle) {
-    native::window::set_taskbar(true);
+    show_taskbar();
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_fullscreen(false);
         let _ = w.minimize();
@@ -670,7 +682,7 @@ fn run_action(app: &AppHandle, action: &str) {
         "home" => handle_pad(app, PadEvent::Desktop("home")),
         "desktop" => {
             hide_overlay(app);
-            native::window::set_taskbar(true);
+            show_taskbar();
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.minimize();
             }
@@ -752,6 +764,58 @@ async fn pick_folder(app: AppHandle) -> Option<String> {
     app.dialog().file().set_title("Choose your sound folder").blocking_pick_folder().map(|p| p.to_string())
 }
 
+/// Saves a settings backup file the user picks.
+#[tauri::command]
+async fn backup_save(app: AppHandle, text: String) -> Result<bool, String> {
+    let Some(p) = app
+        .dialog()
+        .file()
+        .set_title("Save Console Mode settings")
+        .set_file_name("Console Mode settings.json")
+        .add_filter("Settings backup", &["json"])
+        .blocking_save_file()
+    else {
+        return Ok(false);
+    };
+    let path = p.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(path, text).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+/// Reads a settings backup file the user picks.
+#[tauri::command]
+async fn backup_open(app: AppHandle) -> Result<Option<String>, String> {
+    let Some(p) = app
+        .dialog()
+        .file()
+        .set_title("Restore Console Mode settings")
+        .add_filter("Settings backup", &["json"])
+        .blocking_pick_file()
+    else {
+        return Ok(None);
+    };
+    let path = p.into_path().map_err(|e| e.to_string())?;
+    std::fs::read_to_string(path).map(Some).map_err(|e| e.to_string())
+}
+
+/// Controller battery: { level: 0-3, kind } or null when wired / unknown.
+#[tauri::command]
+async fn pad_battery() -> Option<serde_json::Value> {
+    native::input::pad_battery().map(|(l, k)| serde_json::json!({ "level": l, "kind": k }))
+}
+
+/// PC battery (laptops); null on PCs without one.
+#[tauri::command]
+async fn pc_battery() -> Option<native::window::PcBattery> {
+    native::window::pc_battery()
+}
+
+/// A QR code for a link, as SVG.
+#[tauri::command]
+fn qr_svg(text: String) -> Option<String> {
+    native::qr::svg(&text)
+}
+
 /// Audio files in a folder (name, full path).
 #[tauri::command]
 async fn list_sounds(folder: String) -> Vec<(String, String)> {
@@ -827,7 +891,7 @@ async fn pick_image(app: AppHandle) -> Option<String> {
 /// the controller pointer, keyboard and Guide-to-reopen keep working.
 #[tauri::command]
 fn hide_to_tray(app: AppHandle) {
-    native::window::set_taskbar(true);
+    show_taskbar();
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_fullscreen(false);
         let _ = w.hide();
@@ -836,7 +900,7 @@ fn hide_to_tray(app: AppHandle) {
 
 #[tauri::command]
 fn exit_app(app: AppHandle) {
-    native::window::set_taskbar(true);
+    show_taskbar();
     app.exit(0);
 }
 
@@ -855,6 +919,7 @@ fn open_overlay(app: &AppHandle, target: isize) {
     let s = shared(app);
     hide_osk(app);
     s.prev_fg.store(target, Ordering::SeqCst);
+    OV_SESSION.store(target, Ordering::SeqCst);
     let Some(w) = app.get_webview_window("overlay") else { return };
     let (x, y, wd, ht) = native::window::monitor_rect(target);
     let _ = w.set_position(PhysicalPosition::new(x, y));
@@ -874,8 +939,14 @@ fn open_overlay(app: &AppHandle, target: isize) {
 
 #[tauri::command]
 fn overlay_close(app: AppHandle) {
+    let s = shared(&app);
+    let h = target_window(&s);
+    // give the app focus *before* the overlay goes away, so Windows doesn't hand
+    // focus (and the controller) to the launcher underneath
+    if h != 0 {
+        native::window::focus(h);
+    }
     hide_overlay(&app);
-    let h = target_window(&shared(&app));
     if h != 0 {
         std::thread::spawn(move || {
             for _ in 0..6 {
@@ -955,8 +1026,15 @@ fn handle_pad(app: &AppHandle, ev: PadEvent) {
                 && fg != s.osk_hwnd.load(Ordering::SeqCst)
                 && !native::window::is_shell(fg)
                 && native::window::is_app_window(fg);
+            let session = OV_SESSION.load(Ordering::SeqCst);
             if over_something {
                 open_overlay(app, fg);
+            } else if (fg == ours || fg == 0 || native::window::is_shell(fg))
+                && session != 0
+                && native::window::exists(session)
+            {
+                // the launcher came up by accident over the app: go back to the quick menu
+                open_overlay(app, session);
             } else {
                 bring_front(app);
                 let _ = app.emit_to("main", "guide", ());
@@ -1011,7 +1089,7 @@ fn handle_pad(app: &AppHandle, ev: PadEvent) {
 fn main() {
     let prev_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        native::window::set_taskbar(true);
+        show_taskbar();
         prev_hook(info);
     }));
     let shared_state = Arc::new(Shared::default());
@@ -1101,15 +1179,17 @@ fn main() {
             // Tray icon: reopen the console, or quit completely.
             let open_i = MenuItem::with_id(app, "open", "Open Console Mode", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit completely", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&open_i, &quit_i])?;
+            let tb_i = MenuItem::with_id(app, "taskbar", "Show taskbar", true, None::<&str>)?;
+            let menu = Menu::with_items(app, &[&open_i, &tb_i, &quit_i])?;
             let mut tray = TrayIconBuilder::with_id("main")
                 .tooltip("Console Mode")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
                     "open" => bring_front(app),
+                    "taskbar" => show_taskbar(),
                     "quit" => {
-                        native::window::set_taskbar(true);
+                        show_taskbar();
                         app.exit(0)
                     }
                     _ => {}
@@ -1204,6 +1284,11 @@ fn main() {
             downloads,
             generic_icon,
             pick_folder,
+            backup_save,
+            backup_open,
+            pad_battery,
+            pc_battery,
+            qr_svg,
             list_sounds,
             overlay_hint_done
         ])
@@ -1212,7 +1297,7 @@ fn main() {
         .run(|_app, e| {
             // Never leave the taskbar hidden behind us.
             if let tauri::RunEvent::Exit = e {
-                native::window::set_taskbar(true);
+                show_taskbar();
             }
         });
 }

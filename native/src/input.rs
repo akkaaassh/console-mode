@@ -595,3 +595,26 @@ pub fn xinput_snapshot() -> Option<XSnapshot> {
     }
     None
 }
+
+/// Battery of the first wireless controller: (level 0-3, kind "alkaline"/"nimh").
+/// None for wired pads or when the controller doesn't report it.
+pub fn pad_battery() -> Option<(u8, &'static str)> {
+    use windows_sys::Win32::UI::Input::XboxController::{XInputGetBatteryInformation, BATTERY_DEVTYPE_GAMEPAD, XINPUT_BATTERY_INFORMATION};
+    let get = load_get_state()?;
+    for i in 0..4u32 {
+        let mut st: XINPUT_STATE = unsafe { std::mem::zeroed() };
+        if (unsafe { get(i, &mut st) }) != 0 {
+            continue;
+        }
+        let mut b: XINPUT_BATTERY_INFORMATION = unsafe { std::mem::zeroed() };
+        if unsafe { XInputGetBatteryInformation(i, BATTERY_DEVTYPE_GAMEPAD as u8, &mut b) } != 0 {
+            return None;
+        }
+        return match b.BatteryType {
+            2 => Some((b.BatteryLevel, "alkaline")),
+            3 => Some((b.BatteryLevel, "nimh")),
+            _ => None,
+        };
+    }
+    None
+}

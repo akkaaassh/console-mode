@@ -73,3 +73,22 @@ pub fn remove_startup_delay() -> bool {
     write_dword(HKEY_CURRENT_USER, key, "StartupDelayInMSec", 0)
         & write_dword(HKEY_CURRENT_USER, key, "WaitForIdleState", 0)
 }
+
+/// Reads a DWORD value.
+pub fn read_dword(root: HKEY, subkey: &str, value: &str) -> Option<u32> {
+    let sub = wide(subkey);
+    let val = wide(value);
+    let mut data: u32 = 0;
+    let mut size: u32 = 4;
+    let r = unsafe {
+        RegGetValueW(root, sub.as_ptr(), val.as_ptr(), RRF_RT_REG_DWORD, std::ptr::null_mut(), &mut data as *mut u32 as *mut _, &mut size)
+    };
+    (r == 0).then_some(data)
+}
+
+/// Removes a value (ignores errors).
+pub fn delete_value(root: HKEY, subkey: &str, value: &str) -> bool {
+    let sub = wide(subkey);
+    let val = wide(value);
+    (unsafe { RegDeleteKeyValueW(root, sub.as_ptr(), val.as_ptr()) }) == 0
+}

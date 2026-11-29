@@ -28,6 +28,9 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;pad
 .enter{animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:scale(1.01)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.enter{animation:none}}
+html.away *{animation-play-state:paused!important}
+.qrbox svg{width:150px;height:150px;display:block}
+.bat{display:inline-flex;gap:5px;align-items:center;font-size:14px;font-weight:500;color:#dfe6f5}.bat.low{color:#ff8a7a}
 .btn{height:44px;padding:0 20px;border-radius:22px;background:var(--gbtn);border:1px solid rgba(255,255,255,.12);box-shadow:var(--ghi);font-weight:600}
 .btn.pri{background:rgba(255,255,255,.24);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
 :root{--ovg:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%),rgba(10,14,26,.42);--gbg:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 38%,rgba(255,255,255,.02)),rgba(20,26,44,.42);--gbg2:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 40%),rgba(14,19,34,.6);--gbrd:rgba(255,255,255,.16);--ghi:inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.04);--blur:blur(30px) saturate(175%);--gbtn:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05))}
@@ -298,12 +301,12 @@ function groups(){
  if(s==='sounds')return[{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]}];
  if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
  if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
- if(s==='artwork')return[{t:'field',k:'sgdbKey',label:'SteamGridDB API key (optional)'},{t:'tog',k:'steamArt',label:'Use official Steam store artwork for games'},{t:'btn',opts:[['artall','Refresh artwork for every game'],['artclear','Clear downloaded artwork']]}];
+ if(s==='artwork')return[{t:'tog',k:'steamArt',label:'Use official Steam store artwork for games'},{t:'btn',opts:[['artall','Refresh artwork for every game'],['artclear','Clear downloaded artwork']]},{t:'field',k:'sgdbKey',label:'Advanced · SteamGridDB API key (optional)'}];
  if(s==='music')return[{t:'field',k:'spClient',label:'Spotify Client ID'},{t:'btn',opts:[['spconnect',spConnected()?'Reconnect Spotify':'Connect Spotify'],...(spConnected()?[['spdisconnect','Disconnect']]:[])]}];
  if(s==='signin')return[{t:'map',keys:['1','2','3','4']},{t:'map',keys:['5','6','7','8']},{t:'map',keys:['9','0','del','enter']},{t:'btn',opts:[['reset','Reset to default'],...(NATIVE?[]:[['signout','Sign out to test']])]}];
  if(s==='power')return[{t:'slider',k:'bright',label:'Screen brightness',min:10,max:100,step:10,unit:'%'},{t:'seg',k:'power',label:'Power mode',opts:[['saver','Power saver'],['balanced','Balanced'],['perf','Performance']]},{t:'seg',k:'res',label:'Resolution',opts:resOpts()},{t:'seg',k:'hz',label:'Refresh rate',opts:hzOpts()}];
  if(s==='updates')return[{t:'btn',opts:[['updcheck','Check for updates'],...(S.upd&&S.upd.newer&&!S.upd.busy?[['updinstall','Install build '+S.upd.latest.build]]:[])]}];
- return[{t:'tog',k:'startup',label:'Open Console Mode when Windows starts'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'pinpad',label:'Controller PIN pad on the Windows sign-in screen'},{t:'btn',opts:[['tray','Close to tray'],['exit','Quit completely']]}];
+ return[{t:'tog',k:'startup',label:'Open Console Mode when Windows starts'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'pinpad',label:'Controller PIN pad on the Windows sign-in screen'},{t:'btn',opts:[['backup','Back up settings…'],['restore','Restore settings…']]},{t:'btn',opts:[['tray','Close to tray'],['exit','Quit completely']]}];
 }
 const gCount=g=>g.t==='seg'||g.t==='btn'?g.opts.length:g.t==='map'?g.keys.length:1;
 const pinName=k=>k==='del'?'Delete':k==='enter'?'Enter':k;
@@ -329,12 +332,14 @@ function vSettings(){
   return `<div style="display:flex;gap:12px">${g.opts.map((o,oi)=>`<button class="btn ${o[0]==='exit'?'pri':''} ${f(gi,oi)}" data-act="sg:${gi}:${oi}" style="display:inline-flex;gap:8px;align-items:center">${ic(BIC[o[0]],17)}${o[1]}</button>`).join('')}</div>`;
  }).join('');
  let extra='';
- if(sec[1]==='music')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px"><b style="color:#fff">${spConnected()?'● Connected':'○ Not connected'}</b><br>One-time setup: open <b>developer.spotify.com/dashboard</b>, create an app, add the Redirect URI <b>${SP_REDIRECT}</b>, tick <b>Web API</b>, save, then copy the app’s Client ID into the box above and press Connect.</div>`;
+ if(sec[1]==='music')extra=spSetupHtml();
+ if(sec[1]==='power')extra=pcBatHtml();
+ if(sec[1]==='startup')extra=`<p class="muted" style="font-size:14px;line-height:1.6;max-width:640px;margin:0">A backup keeps your settings, PIN pad buttons, favourites, names, artwork choices, web apps and hidden items in one file, so you can move them to another PC or a fresh install. Your Spotify sign-in isn’t included.</p>`;
  if(sec[1]==='controller')extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:680px">Inside Console Mode everything is driven with the D-pad, sticks and buttons, like a console.<br>Outside it: right stick moves the pointer (hold <b>LT</b> for fine control), the left stick scrolls, <b>A</b> clicks (hold to drag), <b>B</b> right-clicks, <b>LB/RB</b> go back and forward, <b>Y</b> opens the keyboard, <b>View</b> returns here, <b>Guide</b> (or View + Menu) opens the quick menu. In full-screen games the pointer stays off.</div>`;
  if(sec[1]==='sounds')extra=`<p class="muted" style="font-size:14px;line-height:1.6;max-width:640px;margin:0">${SPACK?'Playing your sounds from <b style="color:#fff">'+esc(SPACK.folder)+'</b> ('+Object.keys(SPACK.files).length+' of '+Object.keys(SND_MAP).length+' spots). Anything missing uses the built-in sound.':'Playing Console Mode’s built-in sounds. Pick a folder of your own numbered sound files to use those instead; they stay on this PC.'}</p>`;
  if(sec[1]==='updates'){const u=S.upd||{};const pct=u.pct!=null?Math.round(u.pct):null;
   extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:640px">This is <b style="color:#fff">build ${S.build||'?'}</b>.<br>${u.busy?esc(u.busy)+(pct!=null?' '+pct+'%':''):u.err?'<span style="color:#ff9a8a">'+esc(u.err)+'</span>':u.latest?(u.newer?'<b style="color:#3FE08A">Build '+u.latest.build+' is available</b> ('+Math.round(u.latest.size/1048576)+' MB). Installing closes Console Mode for a few seconds and opens it again.':'You have the newest version.'):'Press Check for updates.'}${pct!=null?`<div class="bar" style="margin-top:10px;width:360px"><i style="width:${pct}%"></i></div>`:''}</div>`}
- if(sec[1]==='artwork')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px">Games get their official cover, background and logo from the Steam store, even when you bought them on Epic, GOG or elsewhere. Epic games can also use Epic’s own images. A SteamGridDB key (free at <b>steamgriddb.com › Preferences › API</b>) is optional, for games that aren’t on Steam. Change any single game from its <b>···</b> menu › Change artwork.</div>`;
+ if(sec[1]==='artwork')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px">Artwork works without any setup: games get their official cover, background and logo from the Steam store, even when you bought them on Epic, GOG or elsewhere, and Epic games can also use Epic’s own images. Change any single game from its <b>···</b> menu › Change artwork.<br><b style="color:#fff">Advanced:</b> a free SteamGridDB key (<b>steamgriddb.com › Preferences › API</b>) adds community artwork for games that aren’t on Steam, and for apps. You can leave it empty.</div>`;
  if(sec[1]==='appearance'){const pv=sortBy(GAMES.filter(g=>!g.tags.includes('ni')),PREF.sortGames).slice(0,6),pa=sortBy(APPS,PREF.sortApps).slice(0,6);
   extra=`<div style="display:flex;gap:28px;margin-top:6px">${[['Home row preview · games',pv],['Apps preview',pa]].map(([l,list])=>`<div><div class="gl">${l}</div><div style="display:flex;gap:8px">${list.map(g=>`<div title="${esc(g.t)}" style="width:64px;height:64px;border-radius:10px;background:${grad(g)};padding:5px;font:600 9px Inter;line-height:1.1;overflow:hidden">${esc(g.t)}</div>`).join('')}</div></div>`).join('')}</div>`}
  const stats=sec[1]==='power'?`<aside style="width:320px;flex:none;display:flex;flex-direction:column;gap:10px"><div class="gl" style="margin:0">PC stats · live</div>
@@ -368,6 +373,8 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(a==='exit'){st.confirm=true;st.cf=1}
   if(a==='tray'){if(NATIVE){invoke('hide_to_tray');return}toast('Closes to the tray in the Windows app')}
   if(a==='updcheck'){updCheck();return}
+  if(a==='backup'){backupSave();return}
+  if(a==='restore'){backupRestore();return}
   if(a==='sndfolder'){pickSoundFolder();return}
   if(a==='sndbuiltin'){useBuiltinSounds();return}
   if(a==='connwifi'||a==='connbt'){openConn(a==='connwifi'?'wifi':'bt');return}
@@ -835,7 +842,7 @@ function fxSeed(){FX.parts=[];for(let i=0;i<150;i++){const big=i<14;FX.parts.pus
 function fxTint(){const g=S.screen==='home'?homeList()[S.htab==='apps'?S.asel:S.sel]:null;FX.tint=g?[150+hue(g.t)%80,170,255-hue(g.t)%60]:[120,170,255]}
 function fxFrame(t){
  FX.raf=requestAnimationFrame(fxFrame);
- if(document.hidden)return;
+ if(document.hidden||S.away){FX.last=t;return}
  const dt=Math.min(0.05,(t-(FX.last||t))/1000);FX.last=t;
  fxc.clearRect(0,0,1280,720);fxc.globalCompositeOperation='lighter';
  const [r,g,b]=FX.tint;
@@ -904,7 +911,7 @@ function vHome(){
    <button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button>
    <button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button>
    <button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>
-   <span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
+   ${batHtml()}<span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
   </div></header>
  <div class="tiles" style="transform:translateX(${-off}px)">${tiles}</div>
  <div class="tname" style="left:${nameLeft}px">${esc(g.t)}</div>
@@ -925,7 +932,7 @@ function emptyHome(ap){
  const btns=[['rescan:'+(ap?'apps':'games'),'Scan again'],...(ap?[]:[['addgame','Add a game']]),['go:desktop','Desktop']];
  return `<header style="position:absolute;left:48px;right:48px;top:22px;display:flex;align-items:center;justify-content:space-between">
   <nav style="display:flex;gap:26px"><button class="hn ${kf('header',0)}" data-act="htab:games" style="${ap?'color:rgba(255,255,255,.55)':'font-weight:600'}">Games</button><button class="hn ${kf('header',1)}" data-act="htab:apps" style="${ap?'font-weight:600':'color:rgba(255,255,255,.55)'}">Apps</button></nav>
-  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button><span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
+  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>${batHtml()}<span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
  <section style="position:absolute;left:48px;top:240px;width:640px;display:flex;flex-direction:column;gap:18px"><div class="h" style="font-size:40px;font-weight:700;line-height:1.05">${ap?'Apps':'Games'}</div><p class="muted" style="margin:0;font-size:16px">${msg}</p>
  <div style="display:flex;gap:12px">${btns.map((b,i)=>`<button class="btn ${i===0?'pri':''} ${kf('empty',i)}" data-act="${b[0]}">${b[1]}</button>`).join('')}</div></section>
  <div class="hint" style="position:absolute;left:48px;bottom:28px"><span><b>LB</b><b>RB</b>Games / Apps</span><span><b>↑</b>Top bar</span><span><b>Menu</b>Settings</span><span><b>View</b>Desktop</span></div>`;
@@ -1197,7 +1204,7 @@ function artClear(){for(const k in ART)delete ART[k];keep('cm-art',ART);toast('D
 
 /* ---- live stats for the PC stats pill ---- */
 async function pollHomeStats(){
- if(S.screen!=='home')return;
+ if(S.screen!=='home'||S.away)return;
  if(!NATIVE){S.hs={cpu:10+Math.round(Math.random()*30),gpu:5+Math.round(Math.random()*40)}}
  else{const s=await invoke('stats');if(!s)return;S.hs={cpu:Math.round(s.cpu),gpu:s.gpu==null?null:Math.round(s.gpu)}}
  if(S.screen==='home'&&!S.qm.open&&!S.sheet&&!S.conn)render();
@@ -1591,7 +1598,7 @@ const IC={
 const ic=(k,sz=18)=>IC[k]?`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
 const SECIC={sounds:'music',conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
 const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
-const BIC={sndfolder:'folder',sndbuiltin:'reset',connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
+const BIC={backup:'download',restore:'reset',sndfolder:'folder',sndbuiltin:'reset',connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
 
 /* ---------- menu sounds: Console Mode's own, or files from a folder on this PC ---------- */
 // Which numbered file in a sound folder plays for each event.
@@ -1749,9 +1756,54 @@ if(OVERLAY){
  setTimeout(pollMedia,800);setTimeout(pollVolume,1000);
 }else{S.volume=S.vol}
 
+/* ---------- v0.7: batteries, backup, Spotify setup, background pause ---------- */
+function batSvg(pct,charging){const w=Math.max(1,Math.round(16*Math.max(0,Math.min(100,pct))/100)),col=pct<=15&&!charging?'#ff8a7a':'currentColor';
+ return `<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="1" width="21" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="23" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect x="3.5" y="3.5" width="${w}" height="7" rx="1.5" fill="${col}"/>${charging?'<path d="M12.5 2.5 9 7.5h3l-1 4 3.6-5h-3z" fill="#0b1220" stroke="#fff" stroke-width=".8"/>':''}</svg>`}
+const PADLV=['empty','low','medium','full'];
+function batHtml(){let h='';const p=S.padBat,b=S.pcBat;
+ if(p){const lv=Math.max(0,Math.min(3,p.level));h+=`<span class="bat ${lv===0?'low':''}" title="Controller battery: ${PADLV[lv]}" aria-label="Controller battery ${PADLV[lv]}">${ic('pad',18)}<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${i*7}" y="${8-i*3}" width="5" height="${4+i*3}" rx="1.2" fill="currentColor" opacity="${i<lv?1:.28}"/>`).join('')}</svg></span>`}
+ if(b)h+=`<span class="bat ${b.percent<=15&&!b.plugged?'low':''}" title="PC battery" aria-label="PC battery ${b.percent}%${b.charging?', charging':''}">${batSvg(b.percent,b.charging)}${b.percent}%</span>`;
+ return h}
+function hm(sec){const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?`${h} h ${m} min`:`${m} min`}
+function pcBatHtml(){const b=S.pcBat;if(!b)return'';
+ const st=b.charging?'Charging':b.plugged?'Plugged in':b.secs_left?'About '+hm(b.secs_left)+' left':'On battery';
+ return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic('bolt',16)}Battery</div><div style="display:flex;gap:16px;align-items:center;width:560px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)"><span class="bat ${b.percent<=15&&!b.plugged?'low':''}" style="font-size:22px;font-weight:600">${batSvg(b.percent,b.charging)}${b.percent}%</span><span style="font-size:14px;color:#c9d2e6">${st}${b.saver?' · Battery saver is on':''}</span></div></div>`}
+async function pollBatteries(){if(!NATIVE||OVERLAY)return;
+ const [p,b]=await Promise.all([invoke('pad_battery'),invoke('pc_battery')]);
+ const ch=JSON.stringify([p,b])!==JSON.stringify([S.padBat,S.pcBat]);S.padBat=p||null;S.pcBat=b||null;
+ if(ch&&!S.away&&(S.screen==='home'||S.screen==='library'||S.screen==='settings')&&!S.sheet&&!S.conn)render()}
+function spSetupHtml(){const ok=spConnected();
+ if(NATIVE&&S.qr===undefined){S.qr=null;invoke('qr_svg',{text:'https://developer.spotify.com/dashboard'}).then(v=>{S.qr=v||'';if(S.screen==='settings')render()})}
+ const qr=S.qr?S.qr:`<div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center;color:#333;font-size:12px;text-align:center">QR code</div>`;
+ const step=(n,t)=>`<li style="display:flex;gap:12px"><b style="flex:none;width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-size:13px">${n}</b><span>${t}</span></li>`;
+ return `<div style="display:flex;gap:28px;align-items:flex-start;max-width:900px">
+ <div style="flex:1;font-size:14px;line-height:1.55;color:#c9d2e6"><div style="margin-bottom:10px"><b style="color:#fff">${ok?'● Spotify is connected':'○ Spotify isn’t connected yet'}</b>. Play, pause, skip and volume in the quick menu already work with any music app. Connecting adds Up next and the Play / Shuffle buttons, and needs <b style="color:#fff">Spotify Premium</b>.</div>
+ ${ok?'':`<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px">
+ ${step(1,'Scan the code with your phone (or open <b style="color:#fff">developer.spotify.com/dashboard</b>) and sign in with your Spotify account.')}
+ ${step(2,'Tap <b style="color:#fff">Create app</b>. Any name and description is fine.')}
+ ${step(3,`Under Redirect URIs add <b style="color:#fff;user-select:all">${SP_REDIRECT}</b>, tick <b style="color:#fff">Web API</b>, then save.`)}
+ ${step(4,'Copy the app’s <b style="color:#fff">Client ID</b> into the box above, then press <b style="color:#fff">Connect Spotify</b> and agree on the page that opens.')}</ol>`}</div>
+ ${ok?'':`<div style="flex:none;text-align:center"><div style="width:150px;height:150px;padding:8px;border-radius:14px;background:#fff;box-sizing:content-box" class="qrbox">${qr}</div><div style="font-size:12px;color:#8b96ad;margin-top:6px">Spotify dashboard</div></div>`}</div>`}
+const BK_SKIP=['cm-spotify'];
+async function backupSave(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cm-')&&!BK_SKIP.includes(k))data[k]=localStorage.getItem(k)}
+ const text=JSON.stringify({app:'Console Mode',v:1,build:S.build||null,saved:new Date().toISOString(),data},null,1);
+ if(!NATIVE){toast('Backups save to a file in the Windows app');return}
+ try{if(await invoke('backup_save',{text}))toast('Settings backed up')}catch(e){sfx('error');toast('Couldn’t save the backup: '+e)}}
+async function backupRestore(){if(!NATIVE){toast('Restore from a file in the Windows app');return}
+ let text;try{text=await invoke('backup_open')}catch(e){sfx('error');toast('Couldn’t open that file: '+e);return}
+ if(!text)return;let o;try{o=JSON.parse(text)}catch(e){o=null}
+ if(!o||o.app!=='Console Mode'||!o.data||typeof o.data!=='object'){sfx('error');toast('That isn’t a Console Mode settings backup');return}
+ let n=0;for(const [k,v] of Object.entries(o.data)){if(typeof k==='string'&&k.startsWith('cm-')&&!BK_SKIP.includes(k)&&typeof v==='string'){try{localStorage.setItem(k,v);n++}catch(e){}}}
+ toast(`Restored ${n} settings. Reloading…`);setTimeout(()=>location.reload(),1200)}
+function setAway(on){if(S.away===on)return;S.away=on;document.documentElement.classList.toggle('away',on);if(!on){render();pollBatteries()}}
+if(NATIVE&&!OVERLAY){
+ try{const w=window.__TAURI__.webviewWindow.getCurrentWebviewWindow();w.listen('tauri://blur',()=>setAway(true));w.listen('tauri://focus',()=>setAway(false))}catch(e){}
+ setInterval(()=>{if(!S.away)pollBatteries()},30000);setTimeout(pollBatteries,1500);
+}
 /* ---------- timers, scaling ---------- */
 setInterval(()=>{
  document.querySelectorAll('.clk').forEach(e=>e.textContent=clock());
+ if(S.away)return;
  if(!NATIVE&&S.playing){S.pos++;if(S.pos>=track(S.mi).len){S.mi++;S.pos=0}}
  tickProgress();
  tickStats();if(S.qm.open)renderQM();
