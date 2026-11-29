@@ -1638,7 +1638,7 @@ function toastSfx(m){m=String(m||'');
 function renderHint(){let el=$('#hint');if(!el){el=document.createElement('div');el.id='hint';$('#stage').appendChild(el)}
  if(!S.hint||S.qm.open){el.style.display='none';return}
  el.style.cssText='position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:50;display:flex;gap:18px;align-items:center;padding:14px 22px;border-radius:30px;background:var(--gbg2);backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 16px 40px rgba(0,0,0,.4);font-size:14px;white-space:nowrap';
- el.innerHTML='<span class="hint" style="gap:16px;font-size:14px;flex-wrap:nowrap"><span><b>X</b>Play / pause</span><span><b>☰</b>Full screen</span><span><b>◀</b><b>▶</b>Skip</span><span><b>LT</b><b>RT</b>Volume</span><span><b>L3</b>Mute</span><span><b>R3</b>Slow pointer</span><span><b>Xbox</b>Quick menu</span></span>'}
+ el.innerHTML='<span class="hint" style="gap:16px;font-size:14px;flex-wrap:nowrap"><span><b>X</b>Play / pause</span><span><b>☰</b>Full screen</span><span><b>◀</b><b>▶</b>Skip</span><span><b>▲</b><b>▼</b>Volume</span><span><b>L3</b>Mute</span><span><b>LT</b>Slow pointer</span><span><b>Xbox</b>Quick menu</span></span>'}
 /* ---------- Up next: skip forward to a queued song (keeps the rest of the queue) ---------- */
 async function spSkipTo(r){
  if(!NATIVE){toast('Plays through Spotify in the Windows app');return}

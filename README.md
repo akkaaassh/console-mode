@@ -42,13 +42,13 @@ Works with Xbox-style controllers (XInput), including most third-party pads in X
 
 | Button | Does |
 |---|---|
-| Right stick | Pointer (click **R3** for slow, precise pointing) |
+| Right stick | Pointer (hold **LT**, or click **R3**, for slow, precise pointing) |
 | A / B | Click / right-click |
 | X | Play / pause |
 | Menu (☰) | Full screen on/off (the video player's own full screen on YouTube, Netflix, Prime, Stremio) |
 | D-pad ← → | Skip back / forward in videos |
-| D-pad ↑ ↓, left stick | Scroll |
-| LT / RT | PC volume down / up · **L3** mute |
+| D-pad ↑ ↓ | PC volume up / down · **L3** mute |
+| Left stick | Scroll |
 | LB / RB | Back / forward |
 | Y | On-screen keyboard · **View** back to Console Mode |
 

@@ -7,10 +7,10 @@
 //! - Game (a full-screen game, or the game we launched): the pad belongs to the
 //!   game. Only Guide (or View + Menu) is used, to open the quick menu.
 //! - Desktop (everything else, including Netflix, browsers and windowed apps):
-//!   the right stick moves the pointer (click R3 for precision), the left stick scrolls
+//!   the right stick moves the pointer (hold LT, or click R3, for precision), the left stick scrolls
 //!   (or moves the pointer too, if chosen), A clicks (hold to drag), B right-clicks,
-//!   D-pad up/down scrolls, left/right skip in videos, X play/pause, Menu full screen,
-//!   LT/RT volume, L3 mute, Y opens the keyboard, View returns to the console.
+//!   D-pad up/down PC volume, left/right skip in videos, X play/pause, Menu full screen,
+//!   L3 mute, Y opens the keyboard, View returns to the console.
 //!   While the on-screen keyboard is open, the buttons drive the keyboard.
 
 use crate::keys;
@@ -344,8 +344,8 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
         // Pointer from the sticks: only on the desktop, never in the console or a game.
         if mode == MODE_DESKTOP {
             let mut scale = shared.cursor_speed.load(Ordering::SeqCst).clamp(25, 300) as f32 / 100.0;
-            if slow_pointer {
-                scale *= 0.3; // R3 toggles fine pointing
+            if slow_pointer || st.Gamepad.bLeftTrigger > 60 {
+                scale *= 0.3; // hold LT (or click R3 to toggle) for fine pointing
             }
             let (mut vx, mut vy) = stick_speed(rx, ry, scale);
             if left_mouse {
@@ -470,7 +470,7 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
                     repeat_at[i - 12] = Some(now + Duration::from_millis(380));
                 }
                 true
-            } else if desk && bit & (B_LT | B_RT) != 0 {
+            } else if false && desk && bit & (B_LT | B_RT) != 0 {
                 // Volume on the triggers repeats while held.
                 let k = if bit == B_LT { 0 } else { 1 };
                 if pressed & bit != 0 {
@@ -515,8 +515,9 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
                 MODE_DESKTOP if osk => cb(PadEvent::Osk(name)),
                 MODE_DESKTOP => match name {
                     "B" => keys::mouse_right_click(),
-                    "Up" => keys::mouse_wheel(120),
-                    "Down" => keys::mouse_wheel(-120),
+                    // D-pad up/down: PC volume (the left stick scrolls)
+                    "Up" => keys::tap(keys::VK_VOLUME_UP),
+                    "Down" => keys::tap(keys::VK_VOLUME_DOWN),
                     // Media controls for videos and music in apps and on the desktop.
                     "Left" => keys::tap(keys::VK_LEFT),
                     "Right" => keys::tap(keys::VK_RIGHT),
@@ -524,8 +525,6 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
                         crate::media::key("play_pause");
                     }
                     "Menu" => media_fullscreen(fg),
-                    "RT" => keys::tap(keys::VK_VOLUME_UP),
-                    "LT" => keys::tap(keys::VK_VOLUME_DOWN),
                     "L3" => keys::tap(keys::VK_VOLUME_MUTE),
                     "R3" => slow_pointer = !slow_pointer,
                     "Y" => cb(PadEvent::Desktop("keyboard")),
