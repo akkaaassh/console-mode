@@ -56,8 +56,16 @@ function press(k){
  send(st.shift?k.toUpperCase():k);
  if(st.shift){st.shift=false;draw()}
 }
+// the console's sounds on the desktop keyboard too (built-in, or the player's own folder)
+let AC=null;const BUF={};
+function snd(ev){try{const pref=JSON.parse(localStorage.getItem('cm-pref')||'{}');if(pref.sounds===false)return;
+ const pack=JSON.parse(localStorage.getItem('cm-soundpack')||'null');
+ const url=pack&&pack.files&&pack.files[ev]&&T?T.core.convertFileSrc(pack.files[ev]):'sounds/'+ev+'.wav';
+ AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume();
+ (BUF[url]=BUF[url]||fetch(url).then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).catch(()=>null)).then(b=>{if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=Math.max(0,Math.min(1,(pref.sfxVol??60)/100));s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()})}catch(e){}}
 function pad(b){
- const R=rows();
+ const R=rows(),k=R[st.r]&&R[st.r][st.c];
+ snd(b==='Up'||b==='Down'||b==='Left'||b==='Right'?'moveKey':b==='B'||(b==='A'&&k==='⌫')?'backspace':(b==='A'&&k==='Hide')||b==='View'?'back':(b==='A'&&(k==='Shift'||k==='#+='||k==='ABC'))||b==='X'?'tab':b==='Menu'||(b==='A'&&k==='Enter')?'select':'key');
  if(b==='Up'){st.r=Math.max(0,st.r-1);st.c=Math.min(st.c,R[st.r].length-1)}
  else if(b==='Down'){st.r=Math.min(R.length-1,st.r+1);st.c=Math.min(st.c,R[st.r].length-1)}
  else if(b==='Left')st.c=Math.max(0,st.c-1);
@@ -74,7 +82,7 @@ function pad(b){
  draw();
 }
 document.addEventListener('mousedown',e=>{e.preventDefault();const b=e.target.closest('.k');if(!b)return;st.r=+b.dataset.r;st.c=+b.dataset.c;press(rows()[st.r][st.c]);draw()});
-if(T){T.event.listen('osk-pad',e=>pad(e.payload));T.event.listen('osk-open',()=>{st.shift=false;draw()})}
+if(T){T.event.listen('osk-pad',e=>pad(e.payload));T.event.listen('osk-open',()=>{st.shift=false;snd('osk');draw()})}
 draw();
 }
 </script>
