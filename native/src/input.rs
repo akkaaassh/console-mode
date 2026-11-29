@@ -451,8 +451,8 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
             let fire = if bit == B_VIEW || bit == B_MENU {
                 // Fire on release so View + Menu can be a chord (and View can be held).
                 released & bit != 0 && !chord_used && !(bit == B_VIEW && sw_released)
-            } else if bit == B_B && (shared.typing.load(Ordering::SeqCst) || osk) && cur & bit != 0 {
-                // Holding B on a keyboard keeps deleting, like holding Backspace.
+            } else if (bit == B_B || bit == B_X) && (shared.typing.load(Ordering::SeqCst) || osk) && cur & bit != 0 {
+                // Holding B or X on a keyboard keeps deleting, like holding Backspace.
                 if pressed & bit != 0 {
                     b_repeat_at = Some(now + Duration::from_millis(420));
                     true
