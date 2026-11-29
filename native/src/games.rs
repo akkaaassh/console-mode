@@ -90,12 +90,10 @@ const STEAM_SKIP_WORDS: [&str; 8] = [
     "dedicated server", "soundtrack", "steamvr",
 ];
 
-fn steam() -> Vec<Game> {
-    let Some(root) = reg::read_str(reg::HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath")
-        .or_else(|| reg::read_str(reg::HKEY_LOCAL_MACHINE, "SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath"))
-    else {
-        return vec![];
-    };
+/// Steam's install folder and every Steam library folder.
+fn steam_libs() -> Option<(PathBuf, Vec<PathBuf>)> {
+    let root = reg::read_str(reg::HKEY_CURRENT_USER, "Software\\Valve\\Steam", "SteamPath")
+        .or_else(|| reg::read_str(reg::HKEY_LOCAL_MACHINE, "SOFTWARE\\WOW6432Node\\Valve\\Steam", "InstallPath"))?;
     let root = PathBuf::from(root.replace('/', "\\"));
     let mut libs = vec![root.clone()];
     for f in ["steamapps\\libraryfolders.vdf", "config\\libraryfolders.vdf"] {
@@ -110,6 +108,73 @@ fn steam() -> Vec<Game> {
             }
         }
     }
+    Some((root, libs))
+}
+
+/// A game being downloaded or updated by a launcher.
+#[derive(serde::Serialize, Clone, Debug)]
+pub struct Download {
+    pub name: String,
+    pub source: String,
+    /// Bytes done and total; 0/0 when the launcher doesn't say.
+    pub done: u64,
+    pub total: u64,
+}
+
+/// Downloads in progress: Steam (with progress) and Epic (name only).
+pub fn downloads() -> Vec<Download> {
+    let mut out = Vec::new();
+    if let Some((_, libs)) = steam_libs() {
+        for lib in libs {
+            let Ok(rd) = fs::read_dir(lib.join("steamapps")) else { continue };
+            for e in rd.flatten() {
+                let fname = e.file_name().to_string_lossy().to_string();
+                if !(fname.starts_with("appmanifest_") && fname.ends_with(".acf")) {
+                    continue;
+                }
+                let Ok(t) = fs::read_to_string(e.path()) else { continue };
+                if let Some(d) = steam_download(&t) {
+                    out.push(d);
+                }
+            }
+        }
+    }
+    let base = std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".into());
+    if let Ok(rd) = fs::read_dir(Path::new(&base).join("Epic\\EpicGamesLauncher\\Data\\Manifests")) {
+        for e in rd.flatten() {
+            if e.path().extension().and_then(|x| x.to_str()) != Some("item") {
+                continue;
+            }
+            let Ok(t) = fs::read_to_string(e.path()) else { continue };
+            let Ok(j) = serde_json::from_str::<serde_json::Value>(&t) else { continue };
+            if j.get("bIsIncompleteInstall").and_then(|v| v.as_bool()) == Some(true) {
+                let name = j.get("DisplayName").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                if !name.is_empty() {
+                    out.push(Download { name, source: "Epic".into(), done: 0, total: 0 });
+                }
+            }
+        }
+    }
+    out
+}
+
+fn steam_download(acf: &str) -> Option<Download> {
+    let p = vdf_pairs(acf);
+    let num = |k: &str| first(&p, k).and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
+    let flags = num("StateFlags");
+    let (done, total) = (num("BytesDownloaded"), num("BytesToDownload"));
+    // 4 = fully installed with nothing to do; anything with work left and bytes pending counts.
+    if total == 0 || done >= total || flags == 4 {
+        return None;
+    }
+    let name = first(&p, "name")?.to_string();
+    Some(Download { name, source: "Steam".into(), done, total })
+}
+
+fn steam() -> Vec<Game> {
+    let Some((root, libs)) = steam_libs() else {
+        return vec![];
+    };
     let cache = root.join("appcache").join("librarycache");
     let mut out = Vec::new();
     for lib in libs {
@@ -274,5 +339,17 @@ mod tests {
         let t = r#""libraryfolders" { "0" { "path" "C:\\Program Files (x86)\\Steam" } "1" { "path" "D:\\SteamLibrary" } }"#;
         let paths: Vec<_> = vdf_pairs(t).into_iter().filter(|(k, _)| k == "path").map(|(_, v)| v).collect();
         assert_eq!(paths, vec!["C:\\Program Files (x86)\\Steam", "D:\\SteamLibrary"]);
+    }
+}
+
+#[cfg(test)]
+mod download_tests {
+    use super::*;
+    #[test]
+    fn steam_progress() {
+        let acf = "\"AppState\"\n{\n\t\"appid\"\t\t\"10\"\n\t\"name\"\t\t\"Half Game\"\n\t\"StateFlags\"\t\t\"1026\"\n\t\"BytesToDownload\"\t\t\"1000\"\n\t\"BytesDownloaded\"\t\t\"250\"\n}";
+        let d = steam_download(acf).unwrap();
+        assert_eq!((d.name.as_str(), d.done, d.total), ("Half Game", 250, 1000));
+        assert!(steam_download(&acf.replace("\"250\"", "\"1000\"")).is_none());
     }
 }

@@ -19,6 +19,7 @@ pub const VK_TAB: u16 = 0x09;
 pub const VK_RETURN: u16 = 0x0D;
 pub const VK_LEFT: u16 = 0x25;
 pub const VK_RIGHT: u16 = 0x27;
+pub const VK_SHIFT: u16 = 0x10;
 
 fn send(inputs: &[INPUT]) {
     if inputs.is_empty() {

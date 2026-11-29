@@ -48,6 +48,13 @@ pub struct Shared {
     pub extra: Mutex<Vec<(usize, String)>>,
     /// True while the console's own keyboard is open (B repeats as backspace).
     pub typing: AtomicBool,
+    /// The quick menu floating over a game or app.
+    pub overlay_open: AtomicBool,
+    pub overlay_hwnd: AtomicIsize,
+    /// App windows Console Mode opened full screen; the controller works as a mouse in them.
+    pub app_hwnds: Mutex<Vec<isize>>,
+    /// Open apps borderless full screen.
+    pub fullscreen_apps: AtomicBool,
 }
 
 impl Default for Shared {
@@ -58,6 +65,10 @@ impl Default for Shared {
             osk_hwnd: AtomicIsize::new(0),
             osk_open: AtomicBool::new(false),
             typing: AtomicBool::new(false),
+            overlay_open: AtomicBool::new(false),
+            overlay_hwnd: AtomicIsize::new(0),
+            app_hwnds: Mutex::new(Vec::new()),
+            fullscreen_apps: AtomicBool::new(true),
             prev_fg: AtomicIsize::new(0),
             game_hwnd: AtomicIsize::new(0),
             cursor_speed: AtomicU32::new(100),
@@ -190,6 +201,16 @@ fn classify(shared: &Shared, fg: isize) -> u8 {
     let ours = shared.our_hwnd.load(Ordering::SeqCst);
     if ours != 0 && fg == ours {
         return MODE_CONSOLE;
+    }
+    // While the quick menu floats over a game or app, every button goes to it.
+    if shared.overlay_open.load(Ordering::SeqCst) {
+        return MODE_CONSOLE;
+    }
+    if fg != 0 && fg == shared.overlay_hwnd.load(Ordering::SeqCst) {
+        return MODE_CONSOLE;
+    }
+    if shared.app_hwnds.lock().map(|v| v.contains(&fg)).unwrap_or(false) {
+        return MODE_DESKTOP;
     }
     if fg != 0 && fg == shared.osk_hwnd.load(Ordering::SeqCst) {
         return MODE_DESKTOP;

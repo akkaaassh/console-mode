@@ -23,6 +23,9 @@ struct AppState {
 }
 
 /// This build's number (set by the GitHub build), for update checks.
+/// Every webview must share the same browser arguments. Sounds may play without a click.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+
 const BUILD: u32 = match option_env!("CM_BUILD") {
     Some(_) => parse_build(),
     None => 0,
@@ -50,6 +53,8 @@ fn shared(app: &AppHandle) -> Arc<Shared> {
 /// Shows the console full screen and gives it focus.
 fn bring_front(app: &AppHandle) {
     hide_osk(app);
+    hide_overlay(app);
+    native::window::set_taskbar(false);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
@@ -129,7 +134,7 @@ async fn scan_apps() -> Vec<native::apps::App> {
 }
 
 #[tauri::command]
-fn launch(state: State<AppState>, kind: String, target: String, workdir: Option<String>) -> bool {
+fn launch(app: AppHandle, state: State<AppState>, kind: String, target: String, workdir: Option<String>, is_app: Option<bool>) -> bool {
     let ok = match kind.as_str() {
         "uri" => native::launch::open(&target, None, None),
         "exe" => {
@@ -144,8 +149,61 @@ fn launch(state: State<AppState>, kind: String, target: String, workdir: Option<
     if ok {
         state.shared.prev_fg.store(0, Ordering::SeqCst);
         state.shared.game_hwnd.store(0, Ordering::SeqCst);
+        if is_app.unwrap_or(false) {
+            fullscreen_next_app(&app);
+        }
     }
     ok
+}
+
+/// After opening an app, waits for its window to come to the front and makes it fill the screen
+/// with no title bar. The controller then works as a mouse in it.
+fn fullscreen_next_app(app: &AppHandle) {
+    let s = shared(app);
+    if !s.fullscreen_apps.load(Ordering::SeqCst) {
+        return;
+    }
+    let ours = s.our_hwnd.load(Ordering::SeqCst);
+    let start_fg = native::window::foreground();
+    std::thread::spawn(move || {
+        let mut done: Vec<isize> = Vec::new();
+        let start = std::time::Instant::now();
+        let mut last_hit: Option<std::time::Instant> = None;
+        while start.elapsed() < Duration::from_secs(25) {
+            std::thread::sleep(Duration::from_millis(300));
+            if let Some(t) = last_hit {
+                if t.elapsed() > Duration::from_secs(4) {
+                    break;
+                }
+            }
+            let fg = native::window::foreground();
+            if fg == ours || fg == start_fg || done.contains(&fg) || !native::window::is_app_window(fg) {
+                continue;
+            }
+            // give the window a moment to finish appearing
+            std::thread::sleep(Duration::from_millis(500));
+            if native::window::make_borderless_fullscreen(fg) {
+                done.push(fg);
+                if let Ok(mut v) = s.app_hwnds.lock() {
+                    v.retain(|h| native::window::exists(*h));
+                    if !v.contains(&fg) {
+                        v.push(fg);
+                    }
+                }
+                last_hit = Some(std::time::Instant::now());
+            }
+        }
+    });
+}
+
+#[tauri::command]
+fn set_fullscreen_apps(state: State<AppState>, on: bool) {
+    state.shared.fullscreen_apps.store(on, Ordering::SeqCst);
+}
+
+#[tauri::command]
+async fn downloads() -> Vec<native::games::Download> {
+    native::games::downloads()
 }
 
 #[tauri::command]
@@ -182,6 +240,7 @@ fn set_mode(state: State<AppState>, mode: String) {
 
 #[tauri::command]
 fn go_desktop(app: AppHandle) {
+    native::window::set_taskbar(true);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_fullscreen(false);
         let _ = w.minimize();
@@ -602,6 +661,8 @@ fn run_action(app: &AppHandle, action: &str) {
         "quickmenu" => handle_pad(app, PadEvent::Guide),
         "home" => handle_pad(app, PadEvent::Desktop("home")),
         "desktop" => {
+            hide_overlay(app);
+            native::window::set_taskbar(true);
             if let Some(w) = app.get_webview_window("main") {
                 let _ = w.minimize();
             }
@@ -722,6 +783,7 @@ async fn pick_image(app: AppHandle) -> Option<String> {
 /// the controller pointer, keyboard and Guide-to-reopen keep working.
 #[tauri::command]
 fn hide_to_tray(app: AppHandle) {
+    native::window::set_taskbar(true);
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_fullscreen(false);
         let _ = w.hide();
@@ -730,14 +792,96 @@ fn hide_to_tray(app: AppHandle) {
 
 #[tauri::command]
 fn exit_app(app: AppHandle) {
+    native::window::set_taskbar(true);
     app.exit(0);
+}
+
+// ---------- quick menu over games and apps ----------
+
+fn hide_overlay(app: &AppHandle) {
+    let s = shared(app);
+    if s.overlay_open.swap(false, Ordering::SeqCst) {
+        if let Some(w) = app.get_webview_window("overlay") {
+            let _ = w.hide();
+        }
+    }
+}
+
+fn open_overlay(app: &AppHandle, target: isize) {
+    let s = shared(app);
+    hide_osk(app);
+    s.prev_fg.store(target, Ordering::SeqCst);
+    let Some(w) = app.get_webview_window("overlay") else { return };
+    let (x, y, wd, ht) = native::window::monitor_rect(target);
+    let _ = w.set_position(PhysicalPosition::new(x, y));
+    let _ = w.set_size(PhysicalSize::new(wd as u32, ht as u32));
+    s.overlay_open.store(true, Ordering::SeqCst);
+    s.mode.store(MODE_CONSOLE, Ordering::SeqCst);
+    let _ = w.show();
+    let _ = w.set_always_on_top(true);
+    native::window::focus(s.overlay_hwnd.load(Ordering::SeqCst));
+    let _ = w.set_focus();
+    let title = native::window::title(target);
+    let process = native::window::process_name(target);
+    let is_app = s.app_hwnds.lock().map(|v| v.contains(&target)).unwrap_or(false) || !native::window::is_fullscreen(target);
+    let _ = app.emit_to("overlay", "overlay-open", serde_json::json!({ "title": title, "process": process, "app": is_app, "icon": native::capture::window_icon(target) }));
+}
+
+#[tauri::command]
+fn overlay_close(app: AppHandle) {
+    hide_overlay(&app);
+    let h = target_window(&shared(&app));
+    if h != 0 {
+        native::window::focus(h);
+    }
+}
+
+#[tauri::command]
+fn overlay_home(app: AppHandle) {
+    hide_overlay(&app);
+    bring_front(&app);
+    let _ = app.emit_to("main", "home", ());
+}
+
+#[tauri::command]
+fn overlay_desktop(app: AppHandle) {
+    run_action(&app, "desktop");
+}
+
+#[tauri::command]
+fn overlay_quit(app: AppHandle) -> bool {
+    let s = shared(&app);
+    let h = target_window(&s);
+    s.prev_fg.store(0, Ordering::SeqCst);
+    s.game_hwnd.store(0, Ordering::SeqCst);
+    let ok = native::window::close(h);
+    hide_overlay(&app);
+    bring_front(&app);
+    let _ = app.emit_to("main", "home", ());
+    ok
 }
 
 fn handle_pad(app: &AppHandle, ev: PadEvent) {
     match ev {
         PadEvent::Guide => {
-            bring_front(app);
-            let _ = app.emit_to("main", "guide", ());
+            let s = shared(app);
+            if s.overlay_open.load(Ordering::SeqCst) {
+                let _ = app.emit_to("overlay", "guide", ());
+                return;
+            }
+            let fg = native::window::foreground();
+            let ours = s.our_hwnd.load(Ordering::SeqCst);
+            let over_something = fg != 0
+                && fg != ours
+                && fg != s.osk_hwnd.load(Ordering::SeqCst)
+                && !native::window::is_shell(fg)
+                && native::window::is_app_window(fg);
+            if over_something {
+                open_overlay(app, fg);
+            } else {
+                bring_front(app);
+                let _ = app.emit_to("main", "guide", ());
+            }
         }
         PadEvent::Desktop("home") => {
             bring_front(app);
@@ -773,7 +917,11 @@ fn handle_pad(app: &AppHandle, ev: PadEvent) {
             let _ = app.emit_to("main", "game_ended", ());
         }
         PadEvent::Button(b) => {
-            let _ = app.emit_to("main", "pad", b);
+            if shared(app).overlay_open.load(Ordering::SeqCst) {
+                let _ = app.emit_to("overlay", "pad", b);
+            } else {
+                let _ = app.emit_to("main", "pad", b);
+            }
         }
         PadEvent::Status(c) => {
             let _ = app.emit("padstatus", c);
@@ -782,6 +930,11 @@ fn handle_pad(app: &AppHandle, ev: PadEvent) {
 }
 
 fn main() {
+    let prev_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        native::window::set_taskbar(true);
+        prev_hook(info);
+    }));
     let shared_state = Arc::new(Shared::default());
     let setup_shared = shared_state.clone();
 
@@ -808,6 +961,7 @@ fn main() {
             // so typed keys go to the app underneath.
             let osk = WebviewWindowBuilder::new(app, "osk", WebviewUrl::App("osk.html".into()))
                 .title("Keyboard")
+                .additional_browser_args(BROWSER_ARGS)
                 .decorations(false)
                 .always_on_top(true)
                 .skip_taskbar(true)
@@ -827,6 +981,7 @@ fn main() {
             // The app switcher: a see-through, never-focused window over everything.
             let sw = WebviewWindowBuilder::new(app, "switcher", WebviewUrl::App("switcher.html".into()))
                 .title("Switch apps")
+                .additional_browser_args(BROWSER_ARGS)
                 .decorations(false)
                 .transparent(true)
                 .always_on_top(true)
@@ -844,6 +999,26 @@ fn main() {
             }
             let _ = sw;
 
+            // The quick menu that floats over games and apps: the same page in overlay mode.
+            let ov = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("index.html".into()))
+                .title("Quick menu")
+                .additional_browser_args(BROWSER_ARGS)
+                .initialization_script("window.__CM_OVERLAY=true;")
+                .decorations(false)
+                .transparent(true)
+                .always_on_top(true)
+                .skip_taskbar(true)
+                .resizable(false)
+                .visible(false)
+                .inner_size(1280.0, 720.0)
+                .build()?;
+            #[cfg(windows)]
+            if let Ok(h) = ov.hwnd() {
+                setup_shared.overlay_hwnd.store(h.0 as isize, Ordering::SeqCst);
+            }
+            let _ = ov;
+            native::window::set_taskbar(false);
+
             // Tray icon: reopen the console, or quit completely.
             let open_i = MenuItem::with_id(app, "open", "Open Console Mode", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit completely", true, None::<&str>)?;
@@ -854,7 +1029,10 @@ fn main() {
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
                     "open" => bring_front(app),
-                    "quit" => app.exit(0),
+                    "quit" => {
+                        native::window::set_taskbar(true);
+                        app.exit(0)
+                    }
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, e| {
@@ -938,8 +1116,20 @@ fn main() {
             art_images,
             pick_image,
             hide_to_tray,
-            exit_app
+            exit_app,
+            overlay_close,
+            overlay_home,
+            overlay_desktop,
+            overlay_quit,
+            set_fullscreen_apps,
+            downloads
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Console Mode");
+        .build(tauri::generate_context!())
+        .expect("error while running Console Mode")
+        .run(|_app, e| {
+            // Never leave the taskbar hidden behind us.
+            if let tauri::RunEvent::Exit = e {
+                native::window::set_taskbar(true);
+            }
+        });
 }

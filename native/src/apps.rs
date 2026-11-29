@@ -28,9 +28,26 @@ const KNOWN: [&str; 30] = [
 ];
 const SKIP: [&str; 6] = ["uninstall", "help", "readme", "website", "update", "settings"];
 
+/// Game stores and launchers (also matches ones installed later if they're called a "launcher").
+const LAUNCHERS: [&str; 16] = [
+    "steam", "epic games", "gog galaxy", "ea app", "ea desktop", "origin", "ubisoft connect", "uplay",
+    "battle.net", "xbox", "rockstar games launcher", "riot client", "amazon games", "itch", "playnite",
+    "heroic",
+];
+
+pub fn is_launcher(name: &str) -> bool {
+    let n = name.to_lowercase();
+    if SKIP.iter().any(|s| n.contains(s)) || n.contains("console companion") || n.contains("game bar") {
+        return false;
+    }
+    LAUNCHERS.iter().any(|k| n == *k || n.starts_with(&format!("{k} ")) || n.contains(k) && (n.contains("launcher") || n.contains("client") || n.contains("app") || n.len() <= k.len() + 4))
+        || n.ends_with(" launcher")
+        || n.contains("game launcher")
+}
+
 pub fn is_entertainment(name: &str) -> bool {
     let n = name.to_lowercase();
-    KNOWN.iter().any(|k| n.contains(k)) && !SKIP.iter().any(|s| n.contains(s))
+    (KNOWN.iter().any(|k| n.contains(k)) && !SKIP.iter().any(|s| n.contains(s))) || is_launcher(name)
 }
 
 /// Web apps installed from Chrome/Edge/Brave have AppIDs like "Chrome._crx_<id>".
@@ -73,5 +90,11 @@ mod tests {
         let names: Vec<_> = v.iter().map(|a| a.name.as_str()).collect();
         assert_eq!(names, vec!["Hotstar", "Netflix", "Some Tool", "Spotify", "VLC media player"]);
         assert_eq!(parse(r#"{"Name":"Plex","AppID":"p"}"#).len(), 1);
+        for n in ["Steam", "Epic Games Launcher", "GOG GALAXY", "EA app", "Ubisoft Connect", "Battle.net", "Xbox", "Rockstar Games Launcher", "Riot Client", "Some New Launcher"] {
+            assert!(is_launcher(n), "{n}");
+        }
+        for n in ["Steamworks Common Redistributables", "Uninstall Steam", "Xbox Game Bar", "Xbox Console Companion"] {
+            assert!(!is_launcher(n), "{n}");
+        }
     }
 }

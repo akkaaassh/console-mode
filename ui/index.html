@@ -14,6 +14,9 @@
    LAYOUT: one 1280x720 stage, letterboxed and scaled to fit */
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html.ov{color-scheme:normal}
+html.ov,html.ov body,html.ov #stage{background:transparent!important}
+html.ov #bg,html.ov #fx,html.ov #scr,html.ov #desk,html.ov #cur,html.ov #chip{display:none!important}
 html,body{margin:0;height:100%;background:#000;color:#eef2fb;font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:1280px;height:720px;flex:none;overflow:hidden;background:#05070d;transform-origin:center}
@@ -112,8 +115,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;pad
 #crop{position:absolute;inset:0;z-index:29;display:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);width:max-content;max-width:100%}
 .sb{height:38px;padding:0 16px;border-radius:19px;font-size:14px;font-weight:600;color:#a9b4cc}.sb.on{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
-.sf{outline:none!important;background:#fff!important;color:#070b16!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 28px rgba(255,255,255,.18)!important}
-.sf small,.sf .muted,.sf [style*="color:#a9b4cc"],.sf [style*="color:#8d99b5"],.sf [style*="color:#c9d2e6"]{color:#4a5468!important}
+.sf:not(.gimg):not(.tile){outline:none!important;background:#fff!important;color:#070b16!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 28px rgba(255,255,255,.18)!important}
+.sf:not(.gimg) small,.sf .muted,.sf [style*="color:#a9b4cc"],.sf [style*="color:#8d99b5"],.sf [style*="color:#c9d2e6"]{color:#4a5468!important}
 .sf .ico{opacity:1}
 .sf[style*="color:#ff8a7a"]{color:#c62f22!important}
 .sf .sw:not(.on){background:#c7cede}
@@ -187,6 +190,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;pad
 <script>
 {
 const $=s=>document.querySelector(s);
+const OVERLAY=!!window.__CM_OVERLAY;
 const NATIVE=!!(window.__TAURI__&&window.__TAURI__.core);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const stage=$('#stage');
@@ -226,7 +230,7 @@ const APPS=[
 ['2023-01-10','2023-04-02','2022-11-11','2025-06-01','2025-03-30','2021-08-08','2024-02-02','2025-12-12','2024-09-09'].forEach((d,i)=>APPS[i].inst=d);
 let LPC=0;
 const sortBy=(list,m)=>[...list].sort(m==='name'?(a,b)=>a.t.localeCompare(b.t):m==='installed'?(a,b)=>(b.inst||'').localeCompare(a.inst||''):(a,b)=>a.lp-b.lp);
-const DEFPREF={leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true};
+const DEFPREF={leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true,sounds:true,sfxVol:60,fullApps:true};
 let PREF={...DEFPREF};
 try{Object.assign(PREF,JSON.parse(localStorage.getItem('cm-pref')||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem('cm-pref',JSON.stringify(PREF))}catch(e){}};
@@ -283,11 +287,12 @@ function vGame(){
  <div style="margin-top:10px;color:rgba(255,255,255,.8)">${g.app?'Pretend app open, full screen':'Pretend game running'} · <span id="gt">${mmss(secs)}</span></div></div>
  <div class="hint" style="position:absolute;left:0;right:0;bottom:28px;justify-content:center;color:#fff"><span><b>Guide</b>or <b>View+Menu</b>or <b>G</b>open the quick menu</span></div>`;
 }
-const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
+const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
 const SORT=[['recent','Recently played'],['name','Name A–Z'],['installed','Recently installed']];
 function groups(){
  const s=SECS[S.set.sec][1];
- if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'btn',opts:[['unhide','Unhide everything']]}];
+ if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Menu sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['unhide','Unhide everything']]}];
+ if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
  if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
  if(s==='artwork')return[{t:'field',k:'sgdbKey',label:'SteamGridDB API key (optional)'},{t:'tog',k:'steamArt',label:'Use official Steam store artwork for games'},{t:'btn',opts:[['artall','Refresh artwork for every game'],['artclear','Clear downloaded artwork']]}];
  if(s==='music')return[{t:'field',k:'spClient',label:'Spotify Client ID'},{t:'btn',opts:[['spconnect',spConnected()?'Reconnect Spotify':'Connect Spotify'],...(spConnected()?[['spdisconnect','Disconnect']]:[])]}];
@@ -347,7 +352,8 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(g.k==='power')toast('Power mode: '+g.opts[oi][1]);
   if(g.k==='res'||g.k==='hz')toast(`Display set to ${PREF.res.replace('×',' × ')} at ${PREF.hz} Hz`);
   if(g.k==='sortGames'){S.sel=0;S.lsel=0}if(g.k==='sortApps')S.asel=0}
- else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];savePref();toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
+ else if(g.t==='tog'&&(g.k==='radioWifi'||g.k==='radioBt')){const kind=g.k==='radioWifi'?'wifi':'bluetooth',on=!PREF[g.k];if(NATIVE)invoke('radio_set',{kind,on}).then(ok=>{if(ok){PREF[g.k]=on;toast((kind==='wifi'?'Wi-Fi ':'Bluetooth ')+(on?'on':'off'))}else toast('Windows didn’t allow that');render()});else{PREF[g.k]=on;render()}}
+ else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];savePref();if(g.k==='fullApps'&&NATIVE)invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});if(g.k==='sounds'&&PREF.sounds)sfx('select');toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
  else if(g.t==='field'){const el=document.getElementById('fld-'+g.k);if(el)openOsk(el)}
  else if(g.t==='slider'){}
  else if(g.t==='map'){st.listen=g.keys[oi]}
@@ -357,6 +363,7 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(a==='exit'){st.confirm=true;st.cf=1}
   if(a==='tray'){if(NATIVE){invoke('hide_to_tray');return}toast('Closes to the tray in the Windows app')}
   if(a==='updcheck'){updCheck();return}
+  if(a==='connwifi'||a==='connbt'){openConn(a==='connwifi'?'wifi':'bt');return}
   if(a==='updinstall'){updInstall();return}
   if(a==='artall')artAll();if(a==='artclear')artClear();
   if(a==='unhide'){for(const k in HIDDEN)delete HIDDEN[k];keep('cm-hidden',HIDDEN);toast('Everything is visible again')}
@@ -496,6 +503,7 @@ function assign(b){
  if(other)MAP[other]=old;MAP[k]=b;S.set.listen=false;saveMap();toast(`${pinName(k)} is now ${b}`);render();
 }
 function handle(b){
+ sfx(b==='Guide'?(S.qm.open?'close':'open'):SFXMAP[b]);
  if(S.help){if(b==='A'||b==='B')toggleHelp();return}
  if(S.screen==='settings'&&S.set.listen){if(b==='Guide'){S.set.listen=false;render();return}if(!DIRS.has(b))assign(b);return}
  if(b==='Guide'){if(S.screen==='login'||S.screen==='welcome'||S.screen==='closed')return;if(S.osk.open)closeOsk();S.sheet=null;S.conn=null;S.gal=null;S.crop=null;S.qm.open=!S.qm.open;S.qm.row=0;S.qm.col=0;S.qm.side=false;render();return}
@@ -610,7 +618,14 @@ function chip(){$('#chip i').className=S.pad?'ok':'';$('#chipt').textContent=S.p
 /* ---------- keyboard ---------- */
 const KEY={ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',Enter:'A',' ':'A',Escape:'B',Backspace:'B',x:'X',y:'Y',q:'LB',e:'RB',z:'LT',c:'RT',Tab:'View',m:'Menu',g:'Guide','[':'L3',']':'R3'};
 document.addEventListener('keydown',e=>{
- const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')){if(e.key==='Escape')t.blur();return}
+ const t=e.target;
+ if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA')){
+  if(e.key==='Escape'){e.preventDefault();if(S.osk.open)closeOsk();if(S.sheet&&t.id==='sheetFld'){S.sheet=null;render()}else t.blur();return}
+  if(e.key==='Enter'&&t.id==='sheetFld'){e.preventDefault();if(S.osk.open)closeOsk();sheetAct(0);return}
+  return}
+ // a text box is open: send the keyboard there instead of moving around the menus
+ const fld=(S.sheet&&S.sheet.input&&$('#sheetFld'))||(S.osk.open&&S.osk.el);
+ if(fld&&e.key.length===1||fld&&e.key==='Backspace'){fld.focus();return}
  if(S.screen==='login'&&!S.help){if(/^[0-9]$/.test(e.key)){pinPress(e.key);return}if(e.key==='Backspace'){pinPress('del');e.preventDefault();return}if(e.key==='Enter'){pinPress('enter');return}}
  const k=e.key.length===1?e.key.toLowerCase():e.key;
  if(k==='h'||k==='?'){toggleHelp();return}
@@ -674,7 +689,7 @@ async function addGame(){
 }
 async function nLaunch(g){
  if(!g)return;
- const ok=g.kind==='webapp'?await invoke('open_webapp',{url:g.target,fullscreen:true}):await invoke('launch',{kind:g.kind,target:g.target,workdir:g.workdir||null});
+ const ok=g.kind==='webapp'?await invoke('open_webapp',{url:g.target,fullscreen:true}):await invoke('launch',{kind:g.kind,target:g.target,workdir:g.workdir||null,isApp:!!g.app});
  if(!ok){toast('Couldn’t open '+g.t);return}
  const now=Date.now()/1000;PLAYED[g.id]=now;savePlayed();g.ts=now;g.lp=-now;g.last='Just now';
  if(S.game!==g)S.gameStart=Date.now();
@@ -684,6 +699,13 @@ async function nLaunch(g){
 }
 async function nQmAct(i){
  const g=S.game;S.qm.open=false;
+ if(OVERLAY){render();
+  if(i===0){invoke('overlay_close');return}
+  if(i===1){invoke('overlay_home');return}
+  if(i===2){invoke('overlay_desktop');return}
+  if(i===3){await invoke('overlay_close');setTimeout(()=>invoke('record_clip'),400);return}
+  if(i===4){invoke('open_url',{url:'discord://'}).then(ok=>{if(ok)invoke('overlay_close');else{S.qm.open=true;render();toast('Discord isn’t installed')}});return}
+  if(i===5){invoke('overlay_quit');return}}
  if(i===0){if(!(await invoke('resume_game'))){if(g)toast('Couldn’t find the game window');}render();return}
  if(i===1){go('home');return}
  if(i===2){go('desktop');return}
@@ -825,7 +847,7 @@ const BASE_BG='radial-gradient(80% 90% at 72% 18%,#16264a 0%,#0a1224 45%,#05070d
 function paintBg(){$('#bg').style.background=S.screen==='home'&&S.heroBg?S.heroBg:BASE_BG;fxApply()}
 
 /* ---- settings helpers shared by both modes ---- */
-function slide(gi,dir){const g=groups()[gi];if(!g||g.t!=='slider')return;const v=Math.max(g.min,Math.min(g.max,(PREF[g.k]??g.min)+dir*g.step));PREF[g.k]=v;savePref();S.set.side=false;S.set.g=gi;S.set.o=0;if(g.k==='bright')applyBright();if(g.k==='cursor')pushCursor();render()}
+function slide(gi,dir){const g=groups()[gi];if(!g||g.t!=='slider')return;const v=Math.max(g.min,Math.min(g.max,(PREF[g.k]??g.min)+dir*g.step));PREF[g.k]=v;savePref();S.set.side=false;S.set.g=gi;S.set.o=0;if(g.k==='bright')applyBright();if(g.k==='cursor')pushCursor();if(g.k==='sfxVol')sfx('select');render()}
 
 /* ---------- v0.3: home, library, sheets, power, connectivity, artwork ---------- */
 const NAMES=store('cm-names',{}),ART=store('cm-art',{}),FIT=store('cm-fit',{});
@@ -842,7 +864,7 @@ const ICON={
 };
 const HEAD=['games','apps','library','desktop','settings','conn','power'];
 const kf=(zone,i)=>S.hz===zone&&S.hi===i?'kf':'';
-function homePills(){return(S.game?['cont']:[]).concat(['music','stats'])}
+function homePills(){return(S.game?['cont']:[]).concat(['music','stats']).concat(S.dl&&S.dl.length?['dl']:[])}
 
 function vHome(){
  const ap=S.htab==='apps',list=homeList(),cs=Math.min(ap?S.asel:S.sel,Math.max(0,list.length-1)),g=list[cs];
@@ -855,6 +877,7 @@ function vHome(){
  const pills=homePills().map((p,i)=>{
   if(p==='cont')return `<button class="pill ${kf('pills',i)}" data-act="pill:cont"><span class="pi" style="background:${grad(S.game)}">${ICON.play}</span><span class="pt"><small>${S.game.app?'Back to':'Continue'}</small><b>${esc(S.game.t)}</b></span></button>`;
   if(p==='music'){const m=nowMedia();return `<button class="pill ${kf('pills',i)}" data-act="pill:music"><span class="pi" style="background:${artBg(m)}"></span><span class="pt"><small>${m?(m.playing?'Now playing':'Paused'):'Music'}</small><b>${m?esc(m.title):'Nothing playing'}</b></span></button>`}
+  if(p==='dl'){const d=S.dl[(S.dlI||0)%S.dl.length],pct=d.total?Math.floor(d.done/d.total*100):null;return `<button class="pill ${kf('pills',i)}" data-act="pill:dl" style="max-width:330px"><span class="pi" style="background:rgba(63,224,138,.22);color:#3FE08A">${ic('download',22)}</span><span class="pt" style="min-width:0"><small>${S.dl.length>1?`Downloading ${(S.dlI||0)%S.dl.length+1} of ${S.dl.length}`:'Downloading'} · ${esc(d.source)}${pct!=null?' · '+pct+'%':''}</small><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(d.name)}</b>${pct!=null?`<span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:5px;width:180px"><i style="display:block;height:4px;border-radius:2px;background:#3FE08A;width:${pct}%"></i></span>`:''}</span></button>`}
   const h=S.hs||{};return `<button class="pill ${kf('pills',i)}" data-act="pill:stats"><span class="pi" style="background:rgba(91,155,255,.25)">${ICON.chip}</span><span class="pt"><small>PC stats</small><b>CPU ${h.cpu==null?'–':h.cpu+'%'} · GPU ${h.gpu==null?'–':h.gpu+'%'}</b></span><span class="mini"><i style="height:${h.cpu||0}%"></i><i style="height:${h.gpu||0}%;background:#3FE08A"></i></span></button>`;
  }).join('');
  return `<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,13,.82) 0%,rgba(5,7,13,.3) 45%,rgba(5,7,13,0) 70%),linear-gradient(180deg,rgba(5,7,13,.6) 0%,rgba(5,7,13,0) 22%,rgba(5,7,13,0) 55%,rgba(5,7,13,.92) 100%)"></div>
@@ -901,6 +924,7 @@ function headerAct(i){
 function pillAct(p){
  if(p==='cont'){if(NATIVE)invoke('resume_game').then(ok=>{if(!ok)toast('Couldn’t find that window')});else go('game');return}
  if(p==='music'){S.qm.open=true;S.qm.row=1;S.qm.col=2;S.qm.side=true;if(NATIVE){qT=0;pollMedia();pollVolume()}render();return}
+ if(p==='dl'){const d=S.dl&&S.dl[(S.dlI||0)%S.dl.length];if(d)toast(d.name+(d.total?` · ${(d.done/1073741824).toFixed(1)} of ${(d.total/1073741824).toFixed(1)} GB`:' is downloading in '+d.source));return}
  if(p==='stats'){S.set.sec=SECS.findIndex(x=>x[1]==='power');S.set.side=false;S.set.g=0;S.set.o=0;go('settings')}
 }
 function homeBtn(b){
@@ -974,6 +998,7 @@ function renderSheet(){
  if(o._html===html)return;
  o._html=html;o.innerHTML=html;
  const f=$('#sheetFld');if(f&&sh.input&&sh.input.value!=null)f.value=sh.input.value;
+ if(f)setTimeout(()=>{try{f.focus({preventScroll:true});const n=f.value.length;f.setSelectionRange(n,n)}catch(e){}},30);
  if(f&&S.osk.open&&S.osk.el&&S.osk.el.id==='sheetFld'&&S.osk.el!==f){S.osk.el=f;f.classList.add('tgt')}
 }
 function sheetAct(i){const sh=S.sheet;if(!sh)return;const it=sh.items[i];if(!it)return;
@@ -1030,7 +1055,7 @@ function openPower(){
 }
 
 /* ---- Wi-Fi and Bluetooth ---- */
-function openConn(){S.conn={tab:'wifi',i:0,wifi:[],bt:[],radio:{},busy:'Loading…'};render();refreshConn(false)}
+function openConn(tab){S.conn={tab:tab==='bt'?'bt':'wifi',i:0,wifi:[],bt:[],radio:{},busy:'Loading…'};render();refreshConn(false)}
 async function refreshConn(scan){
  const c=S.conn;if(!c)return;
  if(!NATIVE){c.radio={wifi:true,bluetooth:true};c.wifi=[{ssid:'Home WiFi 5G',signal:92,secure:true,connected:true,saved:true,kind:'wpa2'},{ssid:'Neighbour',signal:40,secure:true,connected:false,saved:false,kind:'wpa2'},{ssid:'Cafe Free',signal:55,secure:false,connected:false,saved:false,kind:'open'}];c.bt=[{name:'Wireless headphones',address:'00:11:22:33:44:55',connected:true,paired:true,kind:'audio'},{name:'Controller',address:'66:77:88:99:AA:BB',connected:false,paired:true,kind:'input'}];c.busy='';render();return}
@@ -1087,12 +1112,13 @@ function btPick(d){
 function renderConn(){
  const el=$('#conn'),c=S.conn;if(!c){el.style.display='none';el.innerHTML='';return}
  el.style.display='block';const rows=connRows();c.i=Math.min(c.i,rows.length-1);
+ const CVIS=9,cst=Math.max(0,Math.min(c.i-4,rows.length-CVIS));
  const bars=s=>`<span class="bars">${[25,50,75].map((t,k)=>`<i style="height:${6+k*5}px;opacity:${s>=t?1:.25}"></i>`).join('')}<i style="height:21px;opacity:${s>=90?1:.25}"></i></span>`;
  el.innerHTML=`<div style="position:absolute;inset:0;background:rgba(0,0,0,.45)" data-act="connclose"></div>
  <aside style="position:absolute;top:0;right:0;bottom:0;width:480px;background:var(--gbg2);backdrop-filter:var(--blur);border-left:1px solid var(--gbrd);box-shadow:var(--ghi);padding:26px 26px 20px;display:flex;flex-direction:column;gap:14px">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div class="h" style="font-size:24px;font-weight:700">Connectivity</div><span class="muted" style="font-size:13px">${esc(c.busy)}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><div class="h" style="font-size:24px;font-weight:700">Connectivity</div><span class="muted" style="font-size:13px">${esc(c.busy)}${rows.length>9?` · ${c.i+1} of ${rows.length}`:''}</span></div>
   <div class="tabs"><button class="tab ${c.tab==='wifi'?'on':''}" data-act="conntab:wifi">Wi-Fi</button><button class="tab ${c.tab==='bt'?'on':''}" data-act="conntab:bt">Bluetooth</button></div>
-  <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px">${rows.map((r,i)=>`<button class="crow ${i===c.i?'sf':''}" data-act="crow:${i}">
+  <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px">${rows.map((r,i)=>i<cst||i>=cst+CVIS?'':`<button class="crow ${i===c.i?'sf':''}" data-act="crow:${i}">
    <span style="display:flex;gap:12px;align-items:center;min-width:0">${r.sig!=null?bars(r.sig):r.bt?`<span style="color:${r.on?'#3FE08A':'#a9b4cc'}">${ICON.bt}</span>`:''}<span style="min-width:0;text-align:left"><b style="display:block;font-size:15px;font-weight:${r.on?700:500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</b>${r.sub?`<small style="color:#a9b4cc;font-size:12px">${esc(r.sub)}</small>`:''}</span></span>
    <span style="display:flex;gap:8px;align-items:center;color:#a9b4cc">${r.lock?ICON.lock:''}${r.toggle!=null||r.right?`<span class="sw ${r.toggle?'on':''}"><i></i></span>`:''}</span></button>`).join('')}</div>
   <div class="hint" style="font-size:12px"><span><b>↑↓</b>Move</span><span><b>A</b>Select</span><span><b>LB</b><b>RB</b>Wi-Fi / Bluetooth</span><span><b>Y</b>Search</span><span><b>B</b>Close</span></div>
@@ -1178,9 +1204,9 @@ function renderQM(){
  const playing=m?m.playing:false,vol=S.volume==null?null:S.volume;
  const title=m?esc(m.title):'Nothing playing',artist=m?esc([m.artist,m.source].filter(Boolean).join(' · ')):'Play something in Spotify or any music app';
  const srcBtn=S.srcIcon?`<img src="${S.srcIcon}" alt="">`:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
- q.innerHTML=`<div style="position:absolute;inset:0;background:rgba(3,5,12,.25)"></div>
+ q.innerHTML=`<div style="position:absolute;inset:0;background:${OVERLAY?'rgba(3,5,12,.4)':'rgba(3,5,12,.25)'}"></div>
  <div style="position:absolute;left:0;right:${pr}px;bottom:0;padding:24px 40px 26px;background:var(--gbg2);backdrop-filter:var(--blur);border-top:1px solid var(--gbrd);box-shadow:var(--ghi);display:flex;flex-direction:column;gap:18px">
-  <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:14px;align-items:center"><div style="width:52px;height:52px;border-radius:26px;background:${g?grad(g):'rgba(255,255,255,.1)'}"></div><div><div class="h" style="font-size:19px;font-weight:700">${g?esc(g.t):'No game running'}</div><div style="font-size:13px;color:#a9b4cc;margin-top:3px">${g?(g.app?'Open for ':'Playing for ')+mmss(Math.floor((Date.now()-S.gameStart)/1000)):'Quick menu'}</div></div></div><span class="h" style="font-size:22px;font-weight:600">${clock()}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:14px;align-items:center"><div style="width:52px;height:52px;border-radius:26px;background:${g?grad(g):'rgba(255,255,255,.1)'}"></div><div><div class="h" style="font-size:19px;font-weight:700">${g?esc(g.t):'No game running'}</div><div style="font-size:13px;color:#a9b4cc;margin-top:3px">${g?(g.ov?(g.app?'App':'Game')+(g.s?' · '+esc(g.s):''):(g.app?'Open for ':'Playing for ')+mmss(Math.floor((Date.now()-S.gameStart)/1000))):'Quick menu'}</div></div></div><span class="h" style="font-size:22px;font-weight:600">${clock()}</span></div>
   <div style="display:grid;grid-template-columns:repeat(${S.qm.side?3:6},minmax(0,1fr));gap:10px">${acts}</div>
   <div style="display:flex;gap:12px;align-items:center">
    <button class="mb spot ${S.srcIcon?'app':''} ${mon(0)}" aria-label="Music panel" data-act="mus:spot">${srcBtn}</button>
@@ -1205,7 +1231,7 @@ function spRows(){
  const sp=S.sp;
  if(sp.stack.length)return sp.stack[sp.stack.length-1].rows;
  if(sp.tab==='next'){
-  const rows=queueRows().map(t=>({...t,kind:'track'}));
+  const rows=queueRows().map((t,i)=>({...t,kind:'track',qi:i}));
   if(NATIVE&&!spConnected())return[{kind:'action',t:'Connect Spotify',a:'See your queue, library and search',act:'spset'}];
   return rows.length?rows:[{kind:'info',t:S.queueErr||'Nothing queued',a:'Songs you add to your queue show up here'}];
  }
@@ -1239,6 +1265,7 @@ function spRowAct(r){
  if(!r)return;
  if(r.kind==='action'){act(r.act);return}
  if(r.kind==='field'){openSheet({title:'Search Spotify',sub:'Songs, albums and playlists',input:{label:'Search',value:S.sp.q,placeholder:'e.g. Arijit Singh'},items:[{label:'Search',fn:v=>spSearch(v||'')},{label:'Cancel'}]});return}
+ if(r.kind==='track'&&r.qi!=null){spSkipTo(r);return}
  if(r.kind==='track'||r.kind==='ctx'){spPlay(r);return}
  if(r.kind==='playlist'||r.kind==='album'||r.kind==='liked'){spOpenList(r);return}
 }
@@ -1258,7 +1285,7 @@ function qmBtn(b){
   renderQM();return;
  }
  if(b==='LB'||b==='RB'){vol(b==='LB'?-5:5);return}
- if(b==='B'){if(q.side){spClosePanel()}else{q.open=false;render()}return}
+ if(b==='B'){if(q.side){spClosePanel()}else{q.open=false;render();if(OVERLAY)invoke('overlay_close')}return}
  if(b==='Y'){if(q.side)spClosePanel();else spOpenPanel();return}
  if(b==='Up'){if(q.row===1)q.row=0}
  else if(b==='Down'){if(q.row===0){q.row=1;q.col=Math.min(q.col,5)}else if(q.side){q.row=2}}
@@ -1409,7 +1436,7 @@ function renderGal(){
    <div style="display:flex;gap:8px;flex-wrap:wrap">${galTop().map(([k,l,icn],i)=>`<button class="btn ${G.zone==='top'&&G.ti===i?'sf':''}" data-act="galtop:${k}" style="display:inline-flex;gap:8px;align-items:center">${ic(icn,17)}${l}</button>`).join('')}</div></div>
   <div class="tabs">${GKINDS.map((k,i)=>`<button class="tab ${G.k===i?'on':''}" data-act="galk:${i}">${k[1]}</button>`).join('')}<span class="muted" style="font-size:12px;align-self:center;margin-left:12px">Current: ${cur?'set':'none'}</span></div>
   ${G.err?`<p style="margin:0;color:#ff9a8a;font-size:14px">${esc(G.err)}</p>`:''}
-  <div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:14px;flex:1;align-content:start;overflow:hidden">${vis.map((im,j)=>{const i=start+j;return `<button class="gimg ${G.zone==='grid'&&G.i===i?'sf':''} ${im.url===cur?'cur':''}" data-act="galimg:${i}" style="aspect-ratio:${kind[0]==='grids'?'2/3':kind[0]==='heroes'?'96/31':'2/1'};background:${kind[0]==='logos'?'#1a2238':'#141b2e'} url('${esc(im.thumb)}') center/${kind[0]==='logos'?'contain':'cover'} no-repeat"></button>`}).join('')}${!imgs.length&&!G.busy&&G.match?'<p class="muted">No images of this kind.</p>':''}</div>
+  <div style="display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:16px;flex:1;align-content:start;overflow:hidden;padding:8px">${vis.map((im,j)=>{const i=start+j;return `<button class="gimg ${G.zone==='grid'&&G.i===i?'sf':''} ${im.url===cur?'cur':''}" data-act="galimg:${i}" style="aspect-ratio:${kind[0]==='grids'?'2/3':kind[0]==='heroes'?'96/31':'2/1'};background:${kind[0]==='logos'?'#1a2238':'#141b2e'} url('${esc(im.thumb)}') center/${kind[0]==='logos'?'contain':'cover'} no-repeat"></button>`}).join('')}${!imgs.length&&!G.busy&&G.match?'<p class="muted">No images of this kind.</p>':''}</div>
   <div class="hint"><span><b>LB</b><b>RB</b>Cover / Background / Logo</span><span><b>A</b>Use this</span><span><b>↑</b>Buttons</span><span><b>B</b>Done</span></div></div>`;
 }
 function galBtn(b){
@@ -1542,9 +1569,45 @@ const IC={
  bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const ic=(k,sz=18)=>IC[k]?`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
-const SECIC={appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
-const KIC={sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
-const BIC={unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
+const SECIC={conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
+const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
+const BIC={connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
+
+/* ---------- menu sounds (original, in the style of a living-room console) ---------- */
+let AC=null;
+function sfx(k){
+ if(PREF.sounds===false)return;
+ try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const v=(PREF.sfxVol??60)/100*.42,t=AC.currentTime+.005;
+  const tone=(f1,f2,dur,type,g,delay=0,q=3200)=>{const o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=q;o.type=type;o.frequency.setValueAtTime(f1,t+delay);if(f2&&f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+delay+dur);gn.gain.setValueAtTime(.0001,t+delay);gn.gain.exponentialRampToValueAtTime(Math.max(.0002,v*g),t+delay+.006);gn.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);o.connect(fl);fl.connect(gn);gn.connect(AC.destination);o.start(t+delay);o.stop(t+delay+dur+.03)};
+  const air=(dur,g,from,to,delay=0)=>{const n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(from,t+delay);fl.frequency.exponentialRampToValueAtTime(to,t+delay+dur);gn.gain.setValueAtTime(.0001,t+delay);gn.gain.exponentialRampToValueAtTime(v*g,t+delay+dur*.35);gn.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);src.connect(fl);fl.connect(gn);gn.connect(AC.destination);src.start(t+delay)};
+  if(k==='move'){tone(2350,2150,.035,'sine',.22);tone(4700,4300,.02,'sine',.05)}
+  else if(k==='tab'){tone(1500,1750,.05,'sine',.26);air(.06,.06,3000,5000)}
+  else if(k==='select'){tone(1180,1180,.07,'sine',.34);tone(1770,1770,.09,'sine',.22,.035);tone(2360,2360,.06,'sine',.08,.035)}
+  else if(k==='back'){tone(900,620,.09,'sine',.3);tone(1350,930,.06,'sine',.08)}
+  else if(k==='open'){air(.32,.22,700,4200);tone(660,990,.24,'sine',.16,.04);tone(990,1480,.22,'sine',.09,.09)}
+  else if(k==='close'){air(.26,.18,3600,700);tone(990,660,.2,'sine',.12,.02)}
+  else if(k==='edge'){tone(240,200,.06,'sine',.3,0,900)}
+ }catch(e){}
+}
+const SFXMAP={Up:'move',Down:'move',Left:'move',Right:'move',A:'select',B:'back',LB:'tab',RB:'tab',X:'select',Y:'select',Menu:'open',View:'back'};
+
+/* ---------- Up next: skip forward to a queued song (keeps the rest of the queue) ---------- */
+async function spSkipTo(r){
+ if(!NATIVE){toast('Plays through Spotify in the Windows app');return}
+ try{for(let k=0;k<=r.qi;k++){await spApi('/me/player/next',{method:'POST'});await new Promise(res=>setTimeout(res,180))}toast('Playing '+r.t)}
+ catch(e){toast(e.message)}
+ setTimeout(pollMedia,700);setTimeout(()=>{qT=0;pollQueue()},1400);
+}
+
+/* ---------- downloads from Steam and Epic ---------- */
+async function pollDownloads(){
+ if(!NATIVE||OVERLAY)return;
+ const d=await invoke('downloads')||[];
+ const was=(S.dl||[]).length;S.dl=d;S.dlI=(S.dlI||0)+1;
+ if(S.screen==='home'&&!S.sheet&&!S.qm.open&&(d.length||was))render();
+}
 
 /* ---------- updates ---------- */
 async function updCheck(){
@@ -1592,7 +1655,18 @@ async function loadAppIcons(){
  if(S.screen==='home')render();
 }
 
-if(NATIVE){
+if(OVERLAY){
+ document.documentElement.classList.add('ov');S.screen='ov';
+ const ev=window.__TAURI__.event;
+ ev.listen('pad',e=>handle(e.payload));
+ ev.listen('overlay-open',e=>{const p=e.payload||{};const [c1,c2]=colors(p.title||p.process||'App');
+  S.game={t:p.title||p.process||'This app',app:!!p.app,ov:true,c1,c2,cover:p.icon||null,s:p.process||''};
+  S.sheet=null;S.osk.open=false;S.qm.open=true;S.qm.row=0;S.qm.col=0;S.qm.side=false;sfx('open');qT=0;pollMedia();pollVolume();render()});
+ ev.listen('guide',()=>{if(S.osk.open)closeOsk();S.sheet=null;sfx('close');S.qm.open=false;render();invoke('overlay_close')});
+ ev.listen('spotify_code',e=>spFinish(e.payload||{}));
+ setInterval(()=>{if(S.qm.open)pollMedia()},2500);
+ setInterval(()=>{if(S.qm.open)pollVolume()},4000);
+}else if(NATIVE){
  const ev=window.__TAURI__.event;
  ev.listen('pad',e=>handle(e.payload));
  ev.listen('guide',()=>{if(S.osk.open)closeOsk();if(S.screen==='settings'&&S.set.listen)return;S.sheet=null;S.conn=null;S.gal=null;S.crop=null;
@@ -1603,7 +1677,8 @@ if(NATIVE){
  ev.listen('padstatus',e=>{S.pad=e.payload?'Xbox-style controller':'';if(S.screen==='home')render()});
  ev.listen('spotify_code',e=>spFinish(e.payload||{}));
  ev.listen('update-progress',e=>{const p=e.payload||{};if(S.upd){S.upd.pct=p.total?p.done/p.total*100:null;S.upd.busy=p.total&&p.done>=p.total?'Installing… Console Mode will reopen':'Downloading…';if(S.screen==='settings')render()}});
- invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});
+ invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});
+ setInterval(pollDownloads,5000);setTimeout(pollDownloads,2500);
  document.addEventListener('mousemove',e=>{S.ct=Date.now();S.mx=e.clientX;S.my=e.clientY;hover()});
  $('#cur').style.display='none';$('#chip').style.display='none';
  TABS=[['All games',()=>true],['Favourites',g=>!!FAV[g.id]],['Steam',g=>g.s==='Steam'],['Epic',g=>g.s==='Epic'],['GOG',g=>g.s==='GOG'],['Added',g=>g.s==='Added'],['Never played',g=>!g.ts]];
@@ -1622,7 +1697,8 @@ setInterval(()=>{
  document.querySelectorAll('.clk').forEach(e=>e.textContent=clock());
  if(!NATIVE&&S.playing){S.pos++;if(S.pos>=track(S.mi).len){S.mi++;S.pos=0}}
  tickProgress();
- tickStats();if(S.qm.open)renderQM();if(S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&!S.set.confirm)render();
+ tickStats();if(S.qm.open)renderQM();
+ if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='conn'&&Date.now()-(S.radioT||0)>5000){S.radioT=Date.now();Promise.all([invoke('radio_get',{kind:'wifi'}),invoke('radio_get',{kind:'bluetooth'})]).then(([w,b])=>{const ch=PREF.radioWifi!==!!w||PREF.radioBt!==!!b;PREF.radioWifi=!!w;PREF.radioBt=!!b;if(ch&&S.screen==='settings')render()})}if(S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&!S.set.confirm)render();
  const gt=$('#gt');if(gt&&S.game)gt.textContent=mmss(Math.floor((Date.now()-S.gameStart)/1000));
 },1000);
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`}

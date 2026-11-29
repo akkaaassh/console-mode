@@ -219,3 +219,120 @@ pub fn send_to_back(h: isize) {
         }
     }
 }
+
+/// Window title text.
+pub fn title(h: isize) -> String {
+    if !exists(h) {
+        return String::new();
+    }
+    unsafe {
+        let mut buf = [0u16; 512];
+        let n = GetWindowTextW(hwnd(h), buf.as_mut_ptr(), buf.len() as i32);
+        from_wide(&buf[..n.max(0) as usize])
+    }
+}
+
+/// Process id that owns a window.
+pub fn pid(h: isize) -> u32 {
+    let mut p = 0u32;
+    if exists(h) {
+        unsafe {
+            GetWindowThreadProcessId(hwnd(h), &mut p);
+        }
+    }
+    p
+}
+
+fn class_name(h: isize) -> String {
+    unsafe {
+        let mut cls = [0u16; 128];
+        let n = GetClassNameW(hwnd(h), cls.as_mut_ptr(), cls.len() as i32);
+        from_wide(&cls[..n.max(0) as usize])
+    }
+}
+
+/// A normal app window: visible, top-level, has a title, isn't a tool or shell window.
+pub fn is_app_window(h: isize) -> bool {
+    if !exists(h) || is_shell(h) {
+        return false;
+    }
+    unsafe {
+        if IsWindowVisible(hwnd(h)) == 0 || !GetWindow(hwnd(h), GW_OWNER).is_null() {
+            return false;
+        }
+        let ex = GetWindowLongPtrW(hwnd(h), GWL_EXSTYLE);
+        if ex & WS_EX_TOOLWINDOW as isize != 0 {
+            return false;
+        }
+    }
+    !title(h).is_empty()
+}
+
+/// Makes an app fill its whole screen with no title bar, borders or minimise/close buttons.
+/// Store apps (hosted in ApplicationFrameWindow) don't allow restyling; they are maximised and
+/// asked to go full screen with their own shortcut (Win+Shift+Enter) instead.
+pub fn make_borderless_fullscreen(h: isize) -> bool {
+    if !exists(h) {
+        return false;
+    }
+    unsafe {
+        if IsIconic(hwnd(h)) != 0 {
+            ShowWindow(hwnd(h), SW_RESTORE);
+        }
+        let (x, y, w, ht) = monitor_rect(h);
+        if class_name(h) == "ApplicationFrameWindow" {
+            ShowWindow(hwnd(h), SW_MAXIMIZE);
+            if !is_fullscreen(h) {
+                crate::keys::combo(&[crate::keys::VK_WIN, crate::keys::VK_SHIFT, crate::keys::VK_RETURN]);
+            }
+            return true;
+        }
+        let style = GetWindowLongPtrW(hwnd(h), GWL_STYLE);
+        let strip = (WS_CAPTION | WS_THICKFRAME | WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU | WS_BORDER | WS_DLGFRAME) as isize;
+        let new = (style & !strip) | WS_POPUP as isize | WS_VISIBLE as isize;
+        if new != style {
+            if style & WS_MAXIMIZE as isize != 0 {
+                ShowWindow(hwnd(h), SW_RESTORE);
+            }
+            SetWindowLongPtrW(hwnd(h), GWL_STYLE, new);
+        }
+        let ex = GetWindowLongPtrW(hwnd(h), GWL_EXSTYLE);
+        let exs = (WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE | WS_EX_WINDOWEDGE) as isize;
+        if ex & exs != 0 {
+            SetWindowLongPtrW(hwnd(h), GWL_EXSTYLE, ex & !exs);
+        }
+        SetWindowPos(hwnd(h), HWND_TOP, x, y, w, ht, SWP_FRAMECHANGED | SWP_SHOWWINDOW);
+        true
+    }
+}
+
+/// Shows or hides the Windows taskbar on every screen.
+pub fn set_taskbar(visible: bool) {
+    unsafe {
+        let cmd = if visible { SW_SHOW } else { SW_HIDE };
+        for cls in ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"] {
+            let name = crate::util::wide(cls);
+            let mut h = FindWindowExW(0 as HWND, 0 as HWND, name.as_ptr(), std::ptr::null());
+            while !h.is_null() {
+                ShowWindow(h, cmd);
+                h = FindWindowExW(0 as HWND, h, name.as_ptr(), std::ptr::null());
+            }
+        }
+    }
+}
+
+/// Top-level app windows belonging to a process.
+pub fn windows_of(pid: u32) -> Vec<isize> {
+    let mut out: Vec<isize> = Vec::new();
+    unsafe {
+        let mut h = GetTopWindow(0 as HWND);
+        while !h.is_null() {
+            let hh = h as isize;
+            if self::pid(hh) == pid && is_app_window(hh) {
+                out.push(hh);
+            }
+            h = GetWindow(h, GW_HWNDNEXT);
+        }
+    }
+    out
+}
