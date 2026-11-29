@@ -20,6 +20,11 @@ pub const VK_RETURN: u16 = 0x0D;
 pub const VK_LEFT: u16 = 0x25;
 pub const VK_RIGHT: u16 = 0x27;
 pub const VK_SHIFT: u16 = 0x10;
+pub const VK_F: u16 = 0x46;
+pub const VK_F11: u16 = 0x7A;
+pub const VK_VOLUME_MUTE: u16 = 0xAD;
+pub const VK_VOLUME_DOWN: u16 = 0xAE;
+pub const VK_VOLUME_UP: u16 = 0xAF;
 
 fn send(inputs: &[INPUT]) {
     if inputs.is_empty() {

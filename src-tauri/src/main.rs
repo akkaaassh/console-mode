@@ -159,7 +159,8 @@ fn launch(app: AppHandle, state: State<AppState>, kind: String, target: String, 
 /// After opening an app, waits for its window to come to the front and makes it fill the screen
 /// with no title bar. The controller then works as a mouse in it.
 fn fullscreen_next_app(app: &AppHandle) {
-    let s = shared(app);
+    let app = app.clone();
+    let s = shared(&app);
     if !s.fullscreen_apps.load(Ordering::SeqCst) {
         return;
     }
@@ -189,6 +190,13 @@ fn fullscreen_next_app(app: &AppHandle) {
                     if !v.contains(&fg) {
                         v.push(fg);
                     }
+                }
+                if last_hit.is_none() {
+                    let (a, h) = (app.clone(), fg);
+                    std::thread::spawn(move || {
+                        std::thread::sleep(Duration::from_millis(900));
+                        show_hint(&a, h);
+                    });
                 }
                 last_hit = Some(std::time::Instant::now());
             }
@@ -729,6 +737,38 @@ async fn file_icon(path: String) -> Option<String> {
     native::winrt::shell_icon(&path, 128)
 }
 
+/// The blank "unknown file" picture Windows gives things it has no icon for, so the UI can
+/// tell a real app icon from it.
+#[tauri::command]
+async fn generic_icon() -> Option<String> {
+    let p = std::env::temp_dir().join("console-mode-icon-probe.cmunknown");
+    let _ = std::fs::write(&p, b"");
+    native::winrt::shell_icon(&p.to_string_lossy(), 128)
+}
+
+/// Picks a folder of sounds.
+#[tauri::command]
+async fn pick_folder(app: AppHandle) -> Option<String> {
+    app.dialog().file().set_title("Choose your sound folder").blocking_pick_folder().map(|p| p.to_string())
+}
+
+/// Audio files in a folder (name, full path).
+#[tauri::command]
+async fn list_sounds(folder: String) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    if let Ok(rd) = std::fs::read_dir(&folder) {
+        for e in rd.flatten() {
+            let p = e.path();
+            let ext = p.extension().and_then(|x| x.to_str()).unwrap_or("").to_lowercase();
+            if ["mp3", "wav", "ogg", "m4a", "aac", "flac", "opus", "webm"].contains(&ext.as_str()) {
+                out.push((e.file_name().to_string_lossy().to_string(), p.to_string_lossy().to_string()));
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
 /// Icon of the app that is playing media (by its Windows app id).
 #[tauri::command]
 async fn source_icon(app_id: String) -> Option<String> {
@@ -755,8 +795,12 @@ async fn source_icon(app_id: String) -> Option<String> {
 }
 
 #[tauri::command]
-fn open_webapp(url: String, fullscreen: bool) -> bool {
-    native::webapp::open(&url, fullscreen)
+fn open_webapp(app: AppHandle, url: String, fullscreen: bool) -> bool {
+    let ok = native::webapp::open(&url, fullscreen);
+    if ok {
+        fullscreen_next_app(&app);
+    }
+    ok
 }
 
 #[tauri::command]
@@ -817,6 +861,7 @@ fn open_overlay(app: &AppHandle, target: isize) {
     let _ = w.set_size(PhysicalSize::new(wd as u32, ht as u32));
     s.overlay_open.store(true, Ordering::SeqCst);
     s.mode.store(MODE_CONSOLE, Ordering::SeqCst);
+    let _ = w.set_ignore_cursor_events(false);
     let _ = w.show();
     let _ = w.set_always_on_top(true);
     native::window::focus(s.overlay_hwnd.load(Ordering::SeqCst));
@@ -832,7 +877,41 @@ fn overlay_close(app: AppHandle) {
     hide_overlay(&app);
     let h = target_window(&shared(&app));
     if h != 0 {
-        native::window::focus(h);
+        std::thread::spawn(move || {
+            for _ in 0..6 {
+                native::window::focus(h);
+                std::thread::sleep(Duration::from_millis(120));
+                if native::window::foreground() == h {
+                    break;
+                }
+            }
+        });
+    }
+}
+
+/// A small card over a just-opened app showing the controller's media buttons.
+/// The overlay window shows it without taking focus or clicks.
+fn show_hint(app: &AppHandle, target: isize) {
+    let s = shared(app);
+    if s.overlay_open.load(Ordering::SeqCst) {
+        return;
+    }
+    let Some(w) = app.get_webview_window("overlay") else { return };
+    let (x, y, wd, ht) = native::window::monitor_rect(target);
+    let _ = w.set_position(PhysicalPosition::new(x, y));
+    let _ = w.set_size(PhysicalSize::new(wd as u32, ht as u32));
+    let _ = w.set_ignore_cursor_events(true);
+    native::window::show_no_activate(s.overlay_hwnd.load(Ordering::SeqCst));
+    let _ = app.emit_to("overlay", "overlay-hint", ());
+}
+
+#[tauri::command]
+fn overlay_hint_done(app: AppHandle) {
+    let s = shared(&app);
+    if !s.overlay_open.load(Ordering::SeqCst) {
+        if let Some(w) = app.get_webview_window("overlay") {
+            let _ = w.hide();
+        }
     }
 }
 
@@ -1122,7 +1201,11 @@ fn main() {
             overlay_desktop,
             overlay_quit,
             set_fullscreen_apps,
-            downloads
+            downloads,
+            generic_icon,
+            pick_folder,
+            list_sounds,
+            overlay_hint_done
         ])
         .build(tauri::generate_context!())
         .expect("error while running Console Mode")

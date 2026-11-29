@@ -44,8 +44,15 @@ function draw(){
  const on=row.querySelector('.card.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
 }
 document.addEventListener('click',e=>{const c=e.target.closest('.card');if(c&&T)T.core.invoke('switcher_pick',{index:+c.dataset.i})});
+// the same menu sounds as the console (built-in, or the player's own folder)
+let AC=null;const BUF={};
+function snd(){try{const pref=JSON.parse(localStorage.getItem('cm-pref')||'{}');if(pref.sounds===false)return;
+ const pack=JSON.parse(localStorage.getItem('cm-soundpack')||'null');
+ const url=pack&&pack.files&&pack.files.switcher?T.core.convertFileSrc(pack.files.switcher):'sounds/switcher.wav';
+ AC=AC||new AudioContext();if(AC.state==='suspended')AC.resume();
+ (BUF[url]=BUF[url]||fetch(url).then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).catch(()=>null)).then(b=>{if(!b)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=Math.max(0,Math.min(1,(pref.sfxVol??60)/100));s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()})}catch(e){}}
 if(T){
- T.event.listen('sw-state',e=>{const p=e.payload||{};const changed=p.list.length!==st.list.length||p.list.some((w,i)=>!st.list[i]||st.list[i].hwnd!==w.hwnd);st.list=p.list||[];st.sel=p.sel||0;if(changed)for(const k in st.items)if(!st.list.some(w=>String(w.hwnd)===k))delete st.items[k];draw()});
+ T.event.listen('sw-state',e=>{const p=e.payload||{};if((p.sel||0)!==st.sel||!st.list.length)snd();const changed=p.list.length!==st.list.length||p.list.some((w,i)=>!st.list[i]||st.list[i].hwnd!==w.hwnd);st.list=p.list||[];st.sel=p.sel||0;if(changed)for(const k in st.items)if(!st.list.some(w=>String(w.hwnd)===k))delete st.items[k];draw()});
  T.event.listen('sw-item',e=>{const p=e.payload||{};st.items[p.hwnd]={icon:p.icon,thumb:p.thumb};draw()});
 }
 draw();

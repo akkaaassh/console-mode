@@ -23,7 +23,7 @@ Windows SmartScreen may warn that the app is unrecognised, because the installer
 
 Works with Xbox-style controllers (XInput), including most third-party pads in XInput mode.
 
-## What it does (v0.4)
+## What it does (v0.6)
 
 - Finds games from **Steam**, **Epic Games** and **GOG** (with Steam artwork), plus any game you add yourself.
 - Finds entertainment **apps** from the Start menu (Netflix, Prime Video, Spotify, YouTube, JioHotstar, VLC, Plex…).
@@ -37,6 +37,24 @@ Works with Xbox-style controllers (XInput), including most third-party pads in X
 - **Web apps**: Chrome and Edge installed web apps show up in Apps, and **+ Add web app** turns any website into a full-screen app tile.
 - **Updates**: Settings › Updates checks GitHub for a newer build and installs it.
 - **Close to tray**: from Power or Settings › Startup. The controller mouse keeps working; open Console Mode again from the icon by the clock.
+
+### Controller in apps and on the desktop
+
+| Button | Does |
+|---|---|
+| Right stick | Pointer (click **R3** for slow, precise pointing) |
+| A / B | Click / right-click |
+| X | Play / pause |
+| Menu (☰) | Full screen on/off (the video player's own full screen on YouTube, Netflix, Prime, Stremio) |
+| D-pad ← → | Skip back / forward in videos |
+| D-pad ↑ ↓, left stick | Scroll |
+| LT / RT | PC volume down / up · **L3** mute |
+| LB / RB | Back / forward |
+| Y | On-screen keyboard · **View** back to Console Mode |
+
+### Sounds
+
+Console Mode has its own menu sounds. In **Settings › Sounds** you can pick a folder of your own numbered sound files instead; they're only read from your PC.
 
 ### Connecting Spotify (optional, for the music panel)
 

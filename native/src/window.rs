@@ -280,6 +280,14 @@ pub fn make_borderless_fullscreen(h: isize) -> bool {
             ShowWindow(hwnd(h), SW_RESTORE);
         }
         let (x, y, w, ht) = monitor_rect(h);
+        // Chrome, Edge and Brave draw their own frame: use their real full screen (F11).
+        let proc = process_name(h).to_lowercase();
+        if ["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "opera.exe"].contains(&proc.as_str()) {
+            if !is_fullscreen(h) {
+                crate::keys::tap(crate::keys::VK_F11);
+            }
+            return true;
+        }
         if class_name(h) == "ApplicationFrameWindow" {
             ShowWindow(hwnd(h), SW_MAXIMIZE);
             if !is_fullscreen(h) {

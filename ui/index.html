@@ -46,13 +46,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;pad
 .pk span,.ok span{position:absolute;right:8px;bottom:6px;font:600 11px Inter,sans-serif;color:#9fb0cf}
 .pk.flash{background:#fff;color:#05070d}
 /* home */
-.tiles{position:absolute;left:48px;top:84px;display:flex;gap:12px;align-items:flex-start}
+.tiles{position:absolute;left:48px;top:84px;display:flex;gap:12px;align-items:flex-start;transition:transform .22s ease}
 .tile{flex:none;width:84px;height:84px;border-radius:12px;position:relative;transition:width .18s,height .18s}
 .tile.on{width:120px;height:120px;outline:3px solid #fff;outline-offset:3px;box-shadow:0 14px 36px rgba(0,0,0,.6)}
 .tile em{position:absolute;left:6px;bottom:6px;font:600 10px Inter;font-style:normal;background:#3FE08A;color:#05070d;padding:2px 6px;border-radius:8px}
 .card{flex:1;height:96px;border-radius:14px;background:rgba(255,255,255,.09);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
 .card small{font-size:12px;color:rgba(255,255,255,.6)}
 .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.bar i{display:block;height:4px;border-radius:2px;background:#fff}
+.sf .bar{background:rgba(7,11,22,.18)}.sf .bar i{background:#070b16}
 /* library */
 .tabs{display:flex;gap:8px}
 .tab{height:38px;padding:0 18px;border-radius:19px;font-size:14px;font-weight:600;color:#a9b4cc}.tab.on{background:#fff;color:#070b16}
@@ -257,7 +258,7 @@ const clock=()=>new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digi
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const track=i=>{const t=TRACKS[(i%TRACKS.length+TRACKS.length)%TRACKS.length];return{t:t[0],a:t[1],len:t[2],art:`linear-gradient(135deg,${t[3]},${t[4]})`}};
 const lib=()=>sortBy(GAMES.filter(g=>visible(g)&&TABS[S.tab][1](g)),PREF.sortGames);
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2200)}
+let tt;function toast(m){toastSfx(m);const t=$('#toast');t.textContent=m;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,2200)}
 
 /* ---------- screens ---------- */
 function vLogin(){
@@ -287,11 +288,12 @@ function vGame(){
  <div style="margin-top:10px;color:rgba(255,255,255,.8)">${g.app?'Pretend app open, full screen':'Pretend game running'} · <span id="gt">${mmss(secs)}</span></div></div>
  <div class="hint" style="position:absolute;left:0;right:0;bottom:28px;justify-content:center;color:#fff"><span><b>Guide</b>or <b>View+Menu</b>or <b>G</b>open the quick menu</span></div>`;
 }
-const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
+const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Sounds','sounds','The sounds you hear while moving around, choosing and going back.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
 const SORT=[['recent','Recently played'],['name','Name A–Z'],['installed','Recently installed']];
 function groups(){
  const s=SECS[S.set.sec][1];
- if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Menu sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['unhide','Unhide everything']]}];
+ if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'btn',opts:[['unhide','Unhide everything']]}];
+ if(s==='sounds')return[{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]}];
  if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
  if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
  if(s==='artwork')return[{t:'field',k:'sgdbKey',label:'SteamGridDB API key (optional)'},{t:'tog',k:'steamArt',label:'Use official Steam store artwork for games'},{t:'btn',opts:[['artall','Refresh artwork for every game'],['artclear','Clear downloaded artwork']]}];
@@ -327,6 +329,7 @@ function vSettings(){
  let extra='';
  if(sec[1]==='music')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px"><b style="color:#fff">${spConnected()?'● Connected':'○ Not connected'}</b><br>One-time setup: open <b>developer.spotify.com/dashboard</b>, create an app, add the Redirect URI <b>${SP_REDIRECT}</b>, tick <b>Web API</b>, save, then copy the app’s Client ID into the box above and press Connect.</div>`;
  if(sec[1]==='controller')extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:680px">Inside Console Mode everything is driven with the D-pad, sticks and buttons, like a console.<br>Outside it: right stick moves the pointer (hold <b>LT</b> for fine control), the left stick scrolls, <b>A</b> clicks (hold to drag), <b>B</b> right-clicks, <b>LB/RB</b> go back and forward, <b>Y</b> opens the keyboard, <b>View</b> returns here, <b>Guide</b> (or View + Menu) opens the quick menu. In full-screen games the pointer stays off.</div>`;
+ if(sec[1]==='sounds')extra=`<p class="muted" style="font-size:14px;line-height:1.6;max-width:640px;margin:0">${SPACK?'Playing your sounds from <b style="color:#fff">'+esc(SPACK.folder)+'</b> ('+Object.keys(SPACK.files).length+' of '+Object.keys(SND_MAP).length+' spots). Anything missing uses the built-in sound.':'Playing Console Mode’s built-in sounds. Pick a folder of your own numbered sound files to use those instead; they stay on this PC.'}</p>`;
  if(sec[1]==='updates'){const u=S.upd||{};const pct=u.pct!=null?Math.round(u.pct):null;
   extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:640px">This is <b style="color:#fff">build ${S.build||'?'}</b>.<br>${u.busy?esc(u.busy)+(pct!=null?' '+pct+'%':''):u.err?'<span style="color:#ff9a8a">'+esc(u.err)+'</span>':u.latest?(u.newer?'<b style="color:#3FE08A">Build '+u.latest.build+' is available</b> ('+Math.round(u.latest.size/1048576)+' MB). Installing closes Console Mode for a few seconds and opens it again.':'You have the newest version.'):'Press Check for updates.'}${pct!=null?`<div class="bar" style="margin-top:10px;width:360px"><i style="width:${pct}%"></i></div>`:''}</div>`}
  if(sec[1]==='artwork')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px">Games get their official cover, background and logo from the Steam store, even when you bought them on Epic, GOG or elsewhere. Epic games can also use Epic’s own images. A SteamGridDB key (free at <b>steamgriddb.com › Preferences › API</b>) is optional, for games that aren’t on Steam. Change any single game from its <b>···</b> menu › Change artwork.</div>`;
@@ -352,8 +355,8 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(g.k==='power')toast('Power mode: '+g.opts[oi][1]);
   if(g.k==='res'||g.k==='hz')toast(`Display set to ${PREF.res.replace('×',' × ')} at ${PREF.hz} Hz`);
   if(g.k==='sortGames'){S.sel=0;S.lsel=0}if(g.k==='sortApps')S.asel=0}
- else if(g.t==='tog'&&(g.k==='radioWifi'||g.k==='radioBt')){const kind=g.k==='radioWifi'?'wifi':'bluetooth',on=!PREF[g.k];if(NATIVE)invoke('radio_set',{kind,on}).then(ok=>{if(ok){PREF[g.k]=on;toast((kind==='wifi'?'Wi-Fi ':'Bluetooth ')+(on?'on':'off'))}else toast('Windows didn’t allow that');render()});else{PREF[g.k]=on;render()}}
- else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];savePref();if(g.k==='fullApps'&&NATIVE)invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});if(g.k==='sounds'&&PREF.sounds)sfx('select');toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
+ else if(g.t==='tog'&&(g.k==='radioWifi'||g.k==='radioBt')){const kind=g.k==='radioWifi'?'wifi':'bluetooth',on=!PREF[g.k];sfx(on?'toggleOn':'toggleOff');if(NATIVE)invoke('radio_set',{kind,on}).then(ok=>{if(ok){PREF[g.k]=on;toast((kind==='wifi'?'Wi-Fi ':'Bluetooth ')+(on?'on':'off'))}else toast('Windows didn’t allow that');render()});else{PREF[g.k]=on;render()}}
+ else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];sfx(PREF[g.k]?'toggleOn':'toggleOff');savePref();if(g.k==='fullApps'&&NATIVE)invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
  else if(g.t==='field'){const el=document.getElementById('fld-'+g.k);if(el)openOsk(el)}
  else if(g.t==='slider'){}
  else if(g.t==='map'){st.listen=g.keys[oi]}
@@ -363,6 +366,8 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(a==='exit'){st.confirm=true;st.cf=1}
   if(a==='tray'){if(NATIVE){invoke('hide_to_tray');return}toast('Closes to the tray in the Windows app')}
   if(a==='updcheck'){updCheck();return}
+  if(a==='sndfolder'){pickSoundFolder();return}
+  if(a==='sndbuiltin'){useBuiltinSounds();return}
   if(a==='connwifi'||a==='connbt'){openConn(a==='connwifi'?'wifi':'bt');return}
   if(a==='updinstall'){updInstall();return}
   if(a==='artall')artAll();if(a==='artclear')artClear();
@@ -380,7 +385,7 @@ function render(){S.heroBg=null;
  if(fn)sc.innerHTML=fn();
  const el=S.screen==='desktop'?$('#desk'):sc;
  if(S.last!==S.screen){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');S.last=S.screen}
- renderQM();renderOSK();renderSheet();renderConn();renderGal();renderCrop();paintBg();hover();
+ renderHint();renderQM();renderOSK();renderSheet();renderConn();renderGal();renderCrop();paintBg();hover();
 }
 function go(s){S.sheet=null;S.conn=null;S.lz='grid';if(NATIVE&&s==='desktop'){S.qm.open=false;closeOsk();invoke('go_desktop');render();return}if(NATIVE&&s==='settings'&&SECS[S.set.sec][1]==='power')invoke('get_brightness').then(v=>{if(v!=null){PREF.bright=v;if(S.screen==='settings')render()}});if(s==='settings'&&S.screen!=='settings')S.from=S.screen;S.screen=s;if(s!=='desktop')closeOsk();render()}
 
@@ -417,7 +422,7 @@ function mus(a){if(a==='spot'){S.qm.side?spClosePanel():spOpenPanel();return}if(
 /* ---------- on-screen keyboard ---------- */
 function openOsk(el){
  document.querySelectorAll('.tgt').forEach(e=>e.classList.remove('tgt'));
- S.osk.open=true;S.osk.el=el;OSK=OSK_LET;invoke('set_typing',{on:true});S.osk.caret=el.value.length;el.classList.add('tgt');if(document.activeElement)document.activeElement.blur();renderOSK();
+ sfx('osk');S.osk.open=true;S.osk.el=el;OSK=OSK_LET;invoke('set_typing',{on:true});S.osk.caret=el.value.length;el.classList.add('tgt');if(document.activeElement)document.activeElement.blur();renderOSK();
 }
 function closeOsk(){if(S.osk.open)invoke('set_typing',{on:false});if(S.osk.el)S.osk.el.classList.remove('tgt');S.osk.open=false;S.osk.el=null;renderOSK()}
 function renderOSK(){
@@ -431,6 +436,7 @@ function renderOSK(){
 }
 function oskKey(k){
  const o=S.osk,el=o.el;if(!el)return;let v=el.value,c=o.caret;
+ sfx(k==='⌫'?'backspace':k==='Enter'?'select':k==='Hide'?'back':k==='Shift'||k==='#+='||k==='abc'?'tab':'key');
  if(k==='Hide'){closeOsk();return}
  if(k==='Shift'){o.shift=!o.shift;renderOSK();return}
  if(k==='#+='||k==='abc'){OSK=k==='abc'?OSK_LET:OSK_SYM;o.r=Math.min(o.r,OSK.length-1);o.c=Math.min(o.c,OSK[o.r].length-1);renderOSK();return}
@@ -503,10 +509,16 @@ function assign(b){
  if(other)MAP[other]=old;MAP[k]=b;S.set.listen=false;saveMap();toast(`${pinName(k)} is now ${b}`);render();
 }
 function handle(b){
- sfx(b==='Guide'?(S.qm.open?'close':'open'):SFXMAP[b]);
+ const dir=b==='Up'||b==='Down'||b==='Left'||b==='Right',sig=dir?navSig():'',n0=sfxN,kb=S.osk.open,set=S.screen==='settings';
+ handle0(b);
+ if(sfxN!==n0||b==='Guide')return;
+ if(dir){sfx(navSig()===sig?'edge':kb?'moveKey':'move');return}
+ sfx(set&&(b==='LB'||b==='RB')?'section':SFX_BTN[b]);
+}
+function handle0(b){
  if(S.help){if(b==='A'||b==='B')toggleHelp();return}
  if(S.screen==='settings'&&S.set.listen){if(b==='Guide'){S.set.listen=false;render();return}if(!DIRS.has(b))assign(b);return}
- if(b==='Guide'){if(S.screen==='login'||S.screen==='welcome'||S.screen==='closed')return;if(S.osk.open)closeOsk();S.sheet=null;S.conn=null;S.gal=null;S.crop=null;S.qm.open=!S.qm.open;S.qm.row=0;S.qm.col=0;S.qm.side=false;render();return}
+ if(b==='Guide'){if(S.screen==='login'||S.screen==='welcome'||S.screen==='closed')return;sfx(S.qm.open?'qmClose':'qmOpen');if(S.osk.open)closeOsk();S.sheet=null;S.conn=null;S.gal=null;S.crop=null;S.qm.open=!S.qm.open;S.qm.row=0;S.qm.col=0;S.qm.side=false;render();return}
  if(!NATIVE&&b==='A'&&S.screen!=='login'&&Date.now()-S.ct<2500&&clickAtCursor())return;
  if(S.osk.open){oskBtn(b);return}
  if(S.sheet){sheetBtn(b);return}
@@ -703,7 +715,7 @@ async function nQmAct(i){
   if(i===0){invoke('overlay_close');return}
   if(i===1){invoke('overlay_home');return}
   if(i===2){invoke('overlay_desktop');return}
-  if(i===3){await invoke('overlay_close');setTimeout(()=>invoke('record_clip'),400);return}
+  if(i===3){sfx('shot');await invoke('overlay_close');setTimeout(()=>invoke('record_clip'),400);return}
   if(i===4){invoke('open_url',{url:'discord://'}).then(ok=>{if(ok)invoke('overlay_close');else{S.qm.open=true;render();toast('Discord isn’t installed')}});return}
   if(i===5){invoke('overlay_quit');return}}
  if(i===0){if(!(await invoke('resume_game'))){if(g)toast('Couldn’t find the game window');}render();return}
@@ -847,7 +859,7 @@ const BASE_BG='radial-gradient(80% 90% at 72% 18%,#16264a 0%,#0a1224 45%,#05070d
 function paintBg(){$('#bg').style.background=S.screen==='home'&&S.heroBg?S.heroBg:BASE_BG;fxApply()}
 
 /* ---- settings helpers shared by both modes ---- */
-function slide(gi,dir){const g=groups()[gi];if(!g||g.t!=='slider')return;const v=Math.max(g.min,Math.min(g.max,(PREF[g.k]??g.min)+dir*g.step));PREF[g.k]=v;savePref();S.set.side=false;S.set.g=gi;S.set.o=0;if(g.k==='bright')applyBright();if(g.k==='cursor')pushCursor();if(g.k==='sfxVol')sfx('select');render()}
+function slide(gi,dir){const g=groups()[gi];if(!g||g.t!=='slider')return;const v=Math.max(g.min,Math.min(g.max,(PREF[g.k]??g.min)+dir*g.step));PREF[g.k]=v;sfx('slider');savePref();S.set.side=false;S.set.g=gi;S.set.o=0;if(g.k==='bright')applyBright();if(g.k==='cursor')pushCursor();render()}
 
 /* ---------- v0.3: home, library, sheets, power, connectivity, artwork ---------- */
 const NAMES=store('cm-names',{}),ART=store('cm-art',{}),FIT=store('cm-fit',{});
@@ -873,7 +885,7 @@ function vHome(){
  S.heroBg=`${g.hero?fitBg(g.hero,fitOf(g,'hero'),16/9)+',':''}radial-gradient(90% 100% at 75% 35%,${g.c2} 0%,${g.c1} 45%,#05070d 100%)`;
  const onTiles=S.hz==='tiles';
  const tiles=list.map((x,i)=>`<button class="tile ${x.add?'add':''} ${i===cs?(onTiles?'on':'sel'):''}" data-act="sel:${i}" aria-label="${esc(x.t)}" style="background:${grad(x)}">${x.add?'+':!x.cover&&x.icon?`<img class="tic" src="${esc(x.icon)}" alt="" onerror="this.remove()">`:!x.cover?`<span style="position:absolute;left:8px;right:8px;top:8px;font:700 12px 'Space Grotesk',sans-serif;line-height:1.1;text-align:left">${esc(x.t)}</span>`:''}${S.game===x?'<em>Running</em>':''}</button>`).join('');
- const nameLeft=Math.min(48+cs*96,1280-48-340);
+ const tx=48+cs*96,off=Math.max(0,tx+120-(1280-48)),nameLeft=Math.max(48,Math.min(tx-off,1280-48-340));
  const pills=homePills().map((p,i)=>{
   if(p==='cont')return `<button class="pill ${kf('pills',i)}" data-act="pill:cont"><span class="pi" style="background:${grad(S.game)}">${ICON.play}</span><span class="pt"><small>${S.game.app?'Back to':'Continue'}</small><b>${esc(S.game.t)}</b></span></button>`;
   if(p==='music'){const m=nowMedia();return `<button class="pill ${kf('pills',i)}" data-act="pill:music"><span class="pi" style="background:${artBg(m)}"></span><span class="pt"><small>${m?(m.playing?'Now playing':'Paused'):'Music'}</small><b>${m?esc(m.title):'Nothing playing'}</b></span></button>`}
@@ -891,7 +903,7 @@ function vHome(){
    <button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>
    <span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
   </div></header>
- <div class="tiles">${tiles}</div>
+ <div class="tiles" style="transform:translateX(${-off}px)">${tiles}</div>
  <div class="tname" style="left:${nameLeft}px">${esc(g.t)}</div>
  <section style="position:absolute;left:48px;top:262px;width:620px;height:200px;display:flex;align-items:flex-end">
   ${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="${esc(g.t)}" style="${logoStyle(fitOf(g,'logo'))}" onerror="this.remove()">`:''}
@@ -983,8 +995,8 @@ function libBtn(b){
 }
 
 /* ---- sheets: one small menu or prompt over everything ---- */
-function openSheet(o){(o.items||[]).forEach(it=>{if(!it.icon&&!o.grid)it.icon=it.label==='Cancel'?'x':/^(Save|Add|Use it|Connect)$/.test(it.label)?'check':/^Search/.test(it.label)?'search':/^Next$/.test(it.label)?'check':''});S.sheet={i:0,...o};render();if(o.input)setTimeout(()=>{const el=$('#sheetFld');if(el){openOsk(el)}},60)}
-function closeSheet(){S.sheet=null;closeOsk();render()}
+function openSheet(o){sfx(o.grid||o.kind==='menu'?'menuOpen':(o.input||(o.items||[]).some(i=>i.danger)&&/\?$/.test(o.title||''))?'dialog':'menuOpen');(o.items||[]).forEach(it=>{if(!it.icon&&!o.grid)it.icon=it.label==='Cancel'?'x':/^(Save|Add|Use it|Connect)$/.test(it.label)?'check':/^Search/.test(it.label)?'search':/^Next$/.test(it.label)?'check':''});S.sheet={i:0,...o};render();if(o.input)setTimeout(()=>{const el=$('#sheetFld');if(el){openOsk(el)}},60)}
+function closeSheet(){if(S.sheet)sfx('menuClose');S.sheet=null;closeOsk();render()}
 function renderSheet(){
  const o=$('#opt'),sh=S.sheet;if(!sh){o.style.display='none';o.innerHTML='';o._html='';return}
  o.style.display='flex';
@@ -1003,6 +1015,8 @@ function renderSheet(){
 }
 function sheetAct(i){const sh=S.sheet;if(!sh)return;const it=sh.items[i];if(!it)return;
  const f=$('#sheetFld'),v=sh.input?String((f?f.value:sh.input.value)||'').trim():null;
+ const confirm=sh.items.some(x=>x.danger)&&/\?$/.test(sh.title||'');
+ sfx(it.label==='Cancel'?(confirm?'no':'menuClose'):confirm?'yes':sh.grid||sh.kind==='menu'||sh.input?'select':'neutral');
  S.sheet=null;closeOsk();render();if(it.fn)it.fn(v)}
 function sheetBtn(b){const sh=S.sheet,n=sh.items.length;
  if(sh.grid&&(b==='Left'||b==='Right')){sh.i=Math.max(0,Math.min(n-1,sh.i+(b==='Right'?1:-1)));render();return}
@@ -1018,12 +1032,13 @@ function openOpts(g){
   {label:FAV[id]?'Remove from favourites':'Add to favourites',icon:FAV[id]?'starOff':'star',fn:()=>{if(FAV[id])delete FAV[id];else FAV[id]=1;keep('cm-fav',FAV);g.tags=FAV[id]?['fav']:g.tags.filter(t=>t!=='fav');toast(FAV[id]?'Added to favourites':'Removed from favourites');render()}},
   {label:'Rename',icon:'edit',fn:()=>renameItem(g)},
   {label:'Change artwork…',icon:'image',fn:()=>openGallery(g)},
+  ...(g.app&&!g.customApp&&g.kind!=='webapp'?[{label:'Hide from Apps',icon:'eye',fn:()=>{HIDDEN[id]=1;keep('cm-hidden',HIDDEN);toast(g.t+' hidden · Settings › Home & appearance › Unhide everything');S.asel=Math.max(0,S.asel-1);render()}}]:[]),
   ...(g.folder?[{label:'Open install folder',icon:'folder',fn:()=>invoke('open_folder',{path:g.folder}).then(ok=>{if(ok)invoke('go_desktop');else toast('Couldn’t open the folder')})}]:[]),
   ...(g.kind==='webapp'?[{label:'Remove from apps',icon:'trash',danger:true,fn:()=>{WEBAPPS=WEBAPPS.filter(w=>w.id!==id);keep('cm-webapps',WEBAPPS);toast('Removed '+g.t);if(NATIVE)loadApps();else render()}}]:[]),
   ...(g.customApp?[{label:'Remove from apps',icon:'trash',danger:true,fn:()=>{CUSTOMAPPS=CUSTOMAPPS.filter(c=>c.id!==id);keep('cm-custom-apps',CUSTOMAPPS);toast('Removed '+g.t);if(NATIVE)loadApps();else render()}}]:[]),
   ...(g.custom?[{label:'Remove from library',icon:'trash',danger:true,fn:()=>{CUSTOM=CUSTOM.filter(c=>c.id!==id);keep('cm-custom',CUSTOM);toast('Removed '+g.t);loadGames()}}]:[]),
   {label:'Cancel'}];
- openSheet({title:g.t,sub:g.s,bg:grad(g),items});
+ openSheet({title:g.t,sub:g.s,bg:grad(g),items,kind:'menu'});
 }
 function renameItem(g){
  const id=gid(g);if(!g.orig)g.orig=g.t;
@@ -1042,7 +1057,7 @@ const PICON={
  quit:'<path d="M6 6l12 12M18 6L6 18"/>'};
 const picon=k=>`<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICON[k]}</svg>`;
 function openPower(){
- const run=(what,label)=>{if(!NATIVE){toast(label+' works in the Windows app');return}invoke('power_action',{what}).then(ok=>{if(!ok)toast('Windows didn’t allow that')})};
+ const run=(what,label)=>{if(!NATIVE){toast(label+' works in the Windows app');return}if(what!=='lock'&&what!=='sleep')sfx('logout');invoke('power_action',{what}).then(ok=>{if(!ok)toast('Windows didn’t allow that')})};
  const confirm=(what,label,msg)=>openSheet({title:label+' now?',sub:msg,items:[{label,danger:true,fn:()=>run(what,label)},{label:'Cancel'}]});
  openSheet({title:'Power',sub:clock(),grid:true,items:[
   {label:'Sleep',icon:'sleep',fn:()=>run('sleep','Sleep')},
@@ -1060,6 +1075,7 @@ async function refreshConn(scan){
  const c=S.conn;if(!c)return;
  if(!NATIVE){c.radio={wifi:true,bluetooth:true};c.wifi=[{ssid:'Home WiFi 5G',signal:92,secure:true,connected:true,saved:true,kind:'wpa2'},{ssid:'Neighbour',signal:40,secure:true,connected:false,saved:false,kind:'wpa2'},{ssid:'Cafe Free',signal:55,secure:false,connected:false,saved:false,kind:'open'}];c.bt=[{name:'Wireless headphones',address:'00:11:22:33:44:55',connected:true,paired:true,kind:'audio'},{name:'Controller',address:'66:77:88:99:AA:BB',connected:false,paired:true,kind:'input'}];c.busy='';render();return}
  const tab=c.tab;
+ if(scan)sfx('search');
  c.busy=scan?(tab==='wifi'?'Looking for networks…':'Searching for devices (about 8 seconds)…'):'Loading…';render();
  const [radio,list]=await Promise.all([invoke('radio_get',{kind:tab==='wifi'?'wifi':'bluetooth'}),tab==='wifi'?invoke('wifi_list',{scan}):invoke('bt_list',{scan})]);
  if(!S.conn||S.conn.tab!==tab)return;
@@ -1105,7 +1121,7 @@ function btPick(d){
   window.__TAURI__.core.invoke('bt_pair',{address:d.address}).then(()=>{toast('Paired with '+d.name);refreshConn(false)}).catch(e=>toast(String(e)));return}
  openSheet({title:d.name,sub:d.connected?'Connected':'Paired',items:[
   d.connected?{label:'Disconnect',fn:()=>invoke('bt_disconnect',{address:d.address}).then(ok=>{toast(ok?'Disconnected':'Couldn’t disconnect');setTimeout(()=>refreshConn(false),1500)})}
-             :{label:'Connect',fn:()=>{toast('Connecting… turn the device on if it isn’t');invoke('bt_connect',{address:d.address}).then(ok=>{if(!ok)toast('Couldn’t connect');setTimeout(()=>refreshConn(false),3000)})}},
+             :{label:'Connect',fn:()=>{toast('Connecting… turn the device on if it isn’t');invoke('bt_connect',{address:d.address}).then(ok=>{toast(ok?'Connected':'Couldn’t connect');setTimeout(()=>refreshConn(false),3000)})}},
   {label:'Forget device',danger:true,fn:()=>invoke('bt_forget',{address:d.address}).then(ok=>{toast(ok?'Removed '+d.name:'Couldn’t remove it');refreshConn(false)})},
   {label:'Cancel'}]});
 }
@@ -1285,7 +1301,7 @@ function qmBtn(b){
   renderQM();return;
  }
  if(b==='LB'||b==='RB'){vol(b==='LB'?-5:5);return}
- if(b==='B'){if(q.side){spClosePanel()}else{q.open=false;render();if(OVERLAY)invoke('overlay_close')}return}
+ if(b==='B'){if(q.side){spClosePanel()}else{sfx('qmClose');q.open=false;render();if(OVERLAY)invoke('overlay_close')}return}
  if(b==='Y'){if(q.side)spClosePanel();else spOpenPanel();return}
  if(b==='Up'){if(q.row===1)q.row=0}
  else if(b==='Down'){if(q.row===0){q.row=1;q.col=Math.min(q.col,5)}else if(q.side){q.row=2}}
@@ -1335,6 +1351,7 @@ async function spOpenList(r){
 }
 async function spSearch(q){
  const sp=S.sp;sp.q=q;if(!q){sp.res=[];renderQM();return}
+ sfx('search');
  sp.busy=true;sp.err='';renderQM();
  try{
   const j=await spApi('/search?type=track,album,playlist&limit=8&q='+encodeURIComponent(q));
@@ -1342,7 +1359,7 @@ async function spSearch(q){
   for(const t of (j.tracks&&j.tracks.items)||[])rows.push(trackRow(t,null));
   for(const a of (j.albums&&j.albums.items)||[])if(a)rows.push({kind:'album',id:a.id,uri:a.uri,t:a.name,a:'Album · '+(a.artists||[]).map(r=>r.name).join(', '),img:pickImg(a.images)});
   for(const p of (j.playlists&&j.playlists.items)||[])if(p)rows.push({kind:'playlist',id:p.id,uri:p.uri,t:p.name,a:'Playlist'+(p.owner&&p.owner.display_name?' · '+p.owner.display_name:''),img:pickImg(p.images)});
-  sp.res=rows.filter(Boolean);if(!sp.res.length)sp.res=[{kind:'info',t:'No results for “'+q+'”',a:'Try a different spelling'}];sp.i=1;
+  sp.res=rows.filter(Boolean);if(!sp.res.length){sfx('noResults');}if(!sp.res.length)sp.res=[{kind:'info',t:'No results for “'+q+'”',a:'Try a different spelling'}];sp.i=1;
  }catch(e){sp.err=e.message}
  sp.busy=false;renderQM();
 }
@@ -1359,7 +1376,7 @@ async function spPlay(r){
     if(dev){await go(dev.id);toast('Playing '+what+' on '+dev.name)}
     else{invoke('open_url',{url:'spotify:'});toast('Opening Spotify… press A again in a few seconds')}}
    catch(e2){toast(e2.message)}
-  }else toast(e.message);
+  }else{sfx('error');toast(e.message)}
  }
  setTimeout(pollMedia,800);setTimeout(()=>{qT=0;pollQueue()},1500);
 }
@@ -1381,7 +1398,7 @@ async function openGallery(g){
  await galSearch(prev.q||g.orig||g.t,S.gal.src==='steam'?(prev.steamid||(g.steam?+g.steam:null)):prev.sgdb);
 }
 async function galSearch(q,prefer){
- const G=S.gal;if(!G)return;G.busy='Searching for “'+q+'”…';G.err='';G.q=q;G.matches=[];G.match=null;G.imgs={};render();
+ const G=S.gal;if(!G)return;sfx('search');G.busy='Searching for “'+q+'”…';G.err='';G.q=q;G.matches=[];G.match=null;G.imgs={};render();
  const key=(PREF.sgdbKey||'').trim();
  if(G.src==='sgdb'){
   if(!key){G.busy='';G.err='SteamGridDB needs your free key in Settings › Artwork. Try the Steam source, a link, or an image from this PC.';render();return}
@@ -1392,7 +1409,7 @@ async function galSearch(q,prefer){
  let m=G.matches.find(x=>x.id===prefer);
  if(!m&&G.src==='steam'&&prefer&&!G.matches.length)m={id:prefer,name:G.g.orig||G.g.t};
  m=m||G.matches[0];
- if(m)await galUse(m);else{G.err=G.err||'Nothing found on '+(G.src==='steam'?'Steam':'SteamGridDB')+' for “'+q+'”. Try another name or source.';render()}
+ if(m)await galUse(m);else{sfx('noResults');G.err=G.err||'Nothing found on '+(G.src==='steam'?'Steam':'SteamGridDB')+' for “'+q+'”. Try another name or source.';render()}
 }
 async function galUse(m){const G=S.gal;if(!G)return;G.match=m;G.imgs={};G.i=0;await galLoad()}
 async function galLoad(){
@@ -1569,30 +1586,59 @@ const IC={
  bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const ic=(k,sz=18)=>IC[k]?`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
-const SECIC={conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
+const SECIC={sounds:'music',conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
 const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
-const BIC={connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
+const BIC={sndfolder:'folder',sndbuiltin:'reset',connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
 
-/* ---------- menu sounds (original, in the style of a living-room console) ---------- */
-let AC=null;
-function sfx(k){
- if(PREF.sounds===false)return;
- try{
-  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-  const v=(PREF.sfxVol??60)/100*.42,t=AC.currentTime+.005;
-  const tone=(f1,f2,dur,type,g,delay=0,q=3200)=>{const o=AC.createOscillator(),gn=AC.createGain(),fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=q;o.type=type;o.frequency.setValueAtTime(f1,t+delay);if(f2&&f2!==f1)o.frequency.exponentialRampToValueAtTime(f2,t+delay+dur);gn.gain.setValueAtTime(.0001,t+delay);gn.gain.exponentialRampToValueAtTime(Math.max(.0002,v*g),t+delay+.006);gn.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);o.connect(fl);fl.connect(gn);gn.connect(AC.destination);o.start(t+delay);o.stop(t+delay+dur+.03)};
-  const air=(dur,g,from,to,delay=0)=>{const n=AC.sampleRate*dur,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=AC.createBufferSource(),fl=AC.createBiquadFilter(),gn=AC.createGain();src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(from,t+delay);fl.frequency.exponentialRampToValueAtTime(to,t+delay+dur);gn.gain.setValueAtTime(.0001,t+delay);gn.gain.exponentialRampToValueAtTime(v*g,t+delay+dur*.35);gn.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);src.connect(fl);fl.connect(gn);gn.connect(AC.destination);src.start(t+delay)};
-  if(k==='move'){tone(2350,2150,.035,'sine',.22);tone(4700,4300,.02,'sine',.05)}
-  else if(k==='tab'){tone(1500,1750,.05,'sine',.26);air(.06,.06,3000,5000)}
-  else if(k==='select'){tone(1180,1180,.07,'sine',.34);tone(1770,1770,.09,'sine',.22,.035);tone(2360,2360,.06,'sine',.08,.035)}
-  else if(k==='back'){tone(900,620,.09,'sine',.3);tone(1350,930,.06,'sine',.08)}
-  else if(k==='open'){air(.32,.22,700,4200);tone(660,990,.24,'sine',.16,.04);tone(990,1480,.22,'sine',.09,.09)}
-  else if(k==='close'){air(.26,.18,3600,700);tone(990,660,.2,'sine',.12,.02)}
-  else if(k==='edge'){tone(240,200,.06,'sine',.3,0,900)}
- }catch(e){}
+/* ---------- menu sounds: Console Mode's own, or files from a folder on this PC ---------- */
+// Which numbered file in a sound folder plays for each event.
+const SND_MAP={move:17,moveKey:16,edge:40,tab:6,section:7,switcher:8,select:11,back:5,toggleOn:36,toggleOff:35,slider:34,shot:37,qmOpen:25,qmClose:9,menuOpen:29,menuClose:10,home:28,startup:29,logout:22,dialog:26,yes:45,no:24,neutral:23,errDialog:27,osk:30,key:38,backspace:4,textErr:12,toastInfo:18,toastAct:19,toastErr:14,error:13,search:2,noResults:1,dlDone:32,added:33,btOn:20,btOff:21,pin:31};
+let SPACK=store('cm-soundpack',null);
+const SBUF={};let AC=null,sfxN=0,sfxAt=0;
+const sndUrl=(ev,own)=>own&&SPACK&&SPACK.files&&SPACK.files[ev]?fsrc(SPACK.files[ev]):'sounds/'+(ev==='startup'?'menuOpen':ev)+'.wav';
+async function sndBuf(url){
+ if(url in SBUF)return SBUF[url];
+ SBUF[url]=(async()=>{try{const r=await fetch(url);if(!r.ok)return null;return await AC.decodeAudioData(await r.arrayBuffer())}catch(e){return null}})();
+ return SBUF[url];
 }
-const SFXMAP={Up:'move',Down:'move',Left:'move',Right:'move',A:'select',B:'back',LB:'tab',RB:'tab',X:'select',Y:'select',Menu:'open',View:'back'};
+function sfx(ev,soft){
+ if(!ev||PREF.sounds===false)return;
+ if(soft&&Date.now()-sfxAt<250)return;
+ sfxN++;sfxAt=Date.now();
+ (async()=>{try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const b=(await sndBuf(sndUrl(ev,true)))||(await sndBuf(sndUrl(ev,false)));if(!b)return;
+  const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=Math.max(0,Math.min(1,(PREF.sfxVol??60)/100));src.buffer=b;src.connect(g);g.connect(AC.destination);src.start();
+ }catch(e){}})();
+}
+function sndPreload(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();for(const ev in SND_MAP){sndBuf(sndUrl(ev,true));sndBuf(sndUrl(ev,false))}}catch(e){}}
+async function pickSoundFolder(){
+ if(!NATIVE){toast('Sound folders work in the Windows app');return}
+ const folder=await invoke('pick_folder');if(!folder)return;
+ const list=await invoke('list_sounds',{folder})||[];
+ const byNum={};for(const [name,path] of list){const m=name.match(/^\s*0*(\d+)/);if(m&&!(m[1] in byNum))byNum[+m[1]]=path}
+ const files={};let n=0;for(const ev in SND_MAP){const p=byNum[SND_MAP[ev]];if(p){files[ev]=p;n++}}
+ if(!n){toast('No numbered sound files found in that folder');return}
+ SPACK={folder,files};keep('cm-soundpack',SPACK);for(const k in SBUF)delete SBUF[k];sndPreload();
+ toast('Using your sounds ('+n+' of '+Object.keys(SND_MAP).length+' spots)');setTimeout(()=>sfx('select'),300);render();
+}
+function useBuiltinSounds(){SPACK=null;keep('cm-soundpack',null);for(const k in SBUF)delete SBUF[k];sndPreload();toast('Using Console Mode’s built-in sounds');setTimeout(()=>sfx('select'),300);render()}
+// a fingerprint of "where the selection is", to tell a real move from bumping into an edge
+function navSig(){const q=S.qm,st=S.set,sp=S.sp,c=S.conn,G=S.gal,o=S.osk;return JSON.stringify([S.screen,S.sel,S.asel,S.lsel,S.hz,S.lz,S.htab,st&&[st.sec,st.side,st.g,st.o],q.open&&[q.row,q.col,q.side],S.sheet&&S.sheet.i,c&&[c.i,c.tab],sp&&[sp.i,sp.tab],G&&[G.i,G.ti,G.zone,G.k],S.crop&&S.crop.f,o.open&&[o.r,o.c]])}
+const SFX_BTN={A:'select',X:'select',Y:'select',B:'back',View:'back',Menu:'select',LB:'tab',RB:'tab'};
 
+function toastSfx(m){m=String(m||'');
+ if(/can’t be empty|isn’t a web link|Type a website/.test(m))return sfx('textErr');
+ if(/^Added (?!to )/.test(m))return sfx('added');
+ if(/^Connected$/.test(m))return sfx('btOn',true);
+ if(/^Disconnected$/.test(m))return sfx('btOff',true);
+ if(/Couldn|didn’t|isn’t|can’t|failed|expired|not allowed|No .* found|Nothing found/i.test(m))return sfx('toastErr',true);
+ if(/available|Reconnect|Connect Spotify|Opening Spotify/i.test(m))return sfx('toastAct',true);
+ sfx('toastInfo',true)}
+function renderHint(){let el=$('#hint');if(!el){el=document.createElement('div');el.id='hint';$('#stage').appendChild(el)}
+ if(!S.hint||S.qm.open){el.style.display='none';return}
+ el.style.cssText='position:absolute;left:50%;bottom:48px;transform:translateX(-50%);z-index:50;display:flex;gap:18px;align-items:center;padding:14px 22px;border-radius:30px;background:var(--gbg2);backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 16px 40px rgba(0,0,0,.4);font-size:14px;white-space:nowrap';
+ el.innerHTML='<span class="hint" style="gap:16px;font-size:14px;flex-wrap:nowrap"><span><b>X</b>Play / pause</span><span><b>☰</b>Full screen</span><span><b>◀</b><b>▶</b>Skip</span><span><b>LT</b><b>RT</b>Volume</span><span><b>L3</b>Mute</span><span><b>R3</b>Slow pointer</span><span><b>Xbox</b>Quick menu</span></span>'}
 /* ---------- Up next: skip forward to a queued song (keeps the rest of the queue) ---------- */
 async function spSkipTo(r){
  if(!NATIVE){toast('Plays through Spotify in the Windows app');return}
@@ -1605,7 +1651,9 @@ async function spSkipTo(r){
 async function pollDownloads(){
  if(!NATIVE||OVERLAY)return;
  const d=await invoke('downloads')||[];
- const was=(S.dl||[]).length;S.dl=d;S.dlI=(S.dlI||0)+1;
+ const was=(S.dl||[]).length;
+ for(const o of S.dl||[])if(o.total&&o.done/o.total>.9&&!d.some(x=>x.name===o.name)){sfx('dlDone');toast(o.name+' finished downloading')}
+ S.dl=d;S.dlI=(S.dlI||0)+1;
  if(S.screen==='home'&&!S.sheet&&!S.qm.open&&(d.length||was))render();
 }
 
@@ -1618,7 +1666,7 @@ async function updCheck(){
 }
 async function updInstall(){
  const u=S.upd;if(!u||!u.latest)return;S.upd={...u,busy:'Downloading…',pct:0};render();
- try{await window.__TAURI__.core.invoke('update_install',{url:u.latest.url})}catch(e){S.upd={...u,err:String(e),busy:''};render()}
+ try{await window.__TAURI__.core.invoke('update_install',{url:u.latest.url})}catch(e){sfx('errDialog');S.upd={...u,err:String(e),busy:''};render()}
 }
 
 /* ---------- web apps ---------- */
@@ -1633,7 +1681,7 @@ function addWebApp(){
 }
 let CUSTOMAPPS=store('cm-custom-apps',[]);
 function customAppItems(){return CUSTOMAPPS.map(c=>{const [c1,c2]=colors(c.name);return{id:c.id,orig:c.name,t:NAMES[c.id]||c.name,s:'Added app',last:ago(PLAYED[c.id]||0),ts:PLAYED[c.id]||0,lp:PLAYED[c.id]?-PLAYED[c.id]:1e12,inst:'',app:true,customApp:true,c1,c2,tags:FAV[c.id]?['fav']:[],kind:'exe',target:c.path,workdir:null,folder:c.path.replace(/\\[^\\]*$/,'')}})}
-function openAddApp(){openSheet({title:'Add an app',sub:'Shows up here in Apps',items:[
+function openAddApp(){openSheet({title:'Add an app',sub:'Shows up here in Apps',kind:'menu',items:[
  {label:'Add a web app (any website)',icon:'globe',fn:addWebApp},
  {label:'Add an app from this PC',icon:'appAdd',fn:addPcApp},
  {label:'Scan for apps again',icon:'refresh',fn:()=>{if(!NATIVE){toast('Scanning works in the Windows app');return}toast('Scanning for apps…');loadApps()}},
@@ -1648,37 +1696,43 @@ async function addPcApp(){
 }
 function webAppItems(){return WEBAPPS.map(w=>{const [c1,c2]=colors(w.name);return{id:w.id,orig:w.name,t:NAMES[w.id]||w.name,s:'Web app · '+hostOf(w.url),last:ago(PLAYED[w.id]||0),ts:PLAYED[w.id]||0,lp:PLAYED[w.id]?-PLAYED[w.id]:1e12,inst:'',app:true,web:true,c1,c2,tags:FAV[w.id]?['fav']:[],kind:'webapp',target:w.url,icon:`https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostOf(w.url))}&sz=256`}})}
 const ICONS=store('cm-icons',{});
+let GENERIC;
 async function loadAppIcons(){
  if(!NATIVE)return;
  for(const a of APPS){if((a.kind!=='appid'&&!a.customApp)||a.icon)continue;if(ICONS[a.id]){a.icon=ICONS[a.id];continue}
-  const i=a.customApp?await invoke('file_icon',{path:a.target}):await invoke('app_icon',{appId:a.target});if(i){a.icon=i;ICONS[a.id]=i;keep('cm-icons',ICONS)}}
+  if(GENERIC===undefined)GENERIC=await invoke('generic_icon');
+  let i=a.customApp?await invoke('file_icon',{path:a.target}):await invoke('app_icon',{appId:a.target});
+  if(i&&GENERIC&&i===GENERIC)i=null;if(i){a.icon=i;ICONS[a.id]=i;keep('cm-icons',ICONS)}}
  if(S.screen==='home')render();
 }
 
 if(OVERLAY){
  document.documentElement.classList.add('ov');S.screen='ov';
- const ev=window.__TAURI__.event;
+ const ev={listen:(n,f)=>window.__TAURI__.webviewWindow.getCurrentWebviewWindow().listen(n,f)};
  ev.listen('pad',e=>handle(e.payload));
  ev.listen('overlay-open',e=>{const p=e.payload||{};const [c1,c2]=colors(p.title||p.process||'App');
   S.game={t:p.title||p.process||'This app',app:!!p.app,ov:true,c1,c2,cover:p.icon||null,s:p.process||''};
-  S.sheet=null;S.osk.open=false;S.qm.open=true;S.qm.row=0;S.qm.col=0;S.qm.side=false;sfx('open');qT=0;pollMedia();pollVolume();render()});
- ev.listen('guide',()=>{if(S.osk.open)closeOsk();S.sheet=null;sfx('close');S.qm.open=false;render();invoke('overlay_close')});
+  S.sheet=null;S.osk.open=false;S.qm.open=true;S.qm.row=0;S.qm.col=0;S.qm.side=false;sfx('qmOpen');qT=0;pollMedia();pollVolume();render()});
+ ev.listen('overlay-hint',()=>{const n=+(localStorage.getItem('cm-hints')||0);if(n>=3||S.qm.open){invoke('overlay_hint_done');return}try{localStorage.setItem('cm-hints',String(n+1))}catch(e){}S.hint=true;render();setTimeout(()=>{S.hint=false;render();if(!S.qm.open)invoke('overlay_hint_done')},5500)});
+ ev.listen('guide',()=>{if(S.osk.open)closeOsk();S.sheet=null;sfx('qmClose');S.qm.open=false;render();invoke('overlay_close')});
  ev.listen('spotify_code',e=>spFinish(e.payload||{}));
+ sndPreload();
  setInterval(()=>{if(S.qm.open)pollMedia()},2500);
  setInterval(()=>{if(S.qm.open)pollVolume()},4000);
 }else if(NATIVE){
- const ev=window.__TAURI__.event;
+ const ev={listen:(n,f)=>window.__TAURI__.webviewWindow.getCurrentWebviewWindow().listen(n,f)};
  ev.listen('pad',e=>handle(e.payload));
  ev.listen('guide',()=>{if(S.osk.open)closeOsk();if(S.screen==='settings'&&S.set.listen)return;S.sheet=null;S.conn=null;S.gal=null;S.crop=null;
-  if(S.qm.open){S.qm.open=false;render();invoke('resume_game');return}
-  S.qm.open=true;S.qm.row=0;S.qm.col=0;S.qm.side=false;pollMedia();pollVolume();render()});
- ev.listen('home',()=>{S.qm.open=false;go('home')});
+  if(S.qm.open){sfx('qmClose');S.qm.open=false;render();invoke('resume_game');return}
+  sfx('qmOpen');S.qm.open=true;S.qm.row=0;S.qm.col=0;S.qm.side=false;pollMedia();pollVolume();render()});
+ ev.listen('home',()=>{sfx('home');S.qm.open=false;go('home')});
  ev.listen('game_ended',()=>{if(S.game&&!S.game.app){S.game=null;render()}});
  ev.listen('padstatus',e=>{S.pad=e.payload?'Xbox-style controller':'';if(S.screen==='home')render()});
  ev.listen('spotify_code',e=>spFinish(e.payload||{}));
  ev.listen('update-progress',e=>{const p=e.payload||{};if(S.upd){S.upd.pct=p.total?p.done/p.total*100:null;S.upd.busy=p.total&&p.done>=p.total?'Installing… Console Mode will reopen':'Downloading…';if(S.screen==='settings')render()}});
  invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});
  setInterval(pollDownloads,5000);setTimeout(pollDownloads,2500);
+ sndPreload();setTimeout(()=>sfx('startup'),600);
  document.addEventListener('mousemove',e=>{S.ct=Date.now();S.mx=e.clientX;S.my=e.clientY;hover()});
  $('#cur').style.display='none';$('#chip').style.display='none';
  TABS=[['All games',()=>true],['Favourites',g=>!!FAV[g.id]],['Steam',g=>g.s==='Steam'],['Epic',g=>g.s==='Epic'],['GOG',g=>g.s==='GOG'],['Added',g=>g.s==='Added'],['Never played',g=>!g.ts]];
@@ -1698,6 +1752,7 @@ setInterval(()=>{
  if(!NATIVE&&S.playing){S.pos++;if(S.pos>=track(S.mi).len){S.mi++;S.pos=0}}
  tickProgress();
  tickStats();if(S.qm.open)renderQM();
+ if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&Date.now()-(S.brT||0)>8000){S.brT=Date.now();invoke('get_brightness').then(v=>{if(v!=null&&v!==PREF.bright){PREF.bright=v;if(S.screen==='settings')render()}})}
  if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='conn'&&Date.now()-(S.radioT||0)>5000){S.radioT=Date.now();Promise.all([invoke('radio_get',{kind:'wifi'}),invoke('radio_get',{kind:'bluetooth'})]).then(([w,b])=>{const ch=PREF.radioWifi!==!!w||PREF.radioBt!==!!b;PREF.radioWifi=!!w;PREF.radioBt=!!b;if(ch&&S.screen==='settings')render()})}if(S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&!S.set.confirm)render();
  const gt=$('#gt');if(gt&&S.game)gt.textContent=mmss(Math.floor((Date.now()-S.gameStart)/1000));
 },1000);

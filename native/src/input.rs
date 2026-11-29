@@ -7,9 +7,10 @@
 //! - Game (a full-screen game, or the game we launched): the pad belongs to the
 //!   game. Only Guide (or View + Menu) is used, to open the quick menu.
 //! - Desktop (everything else, including Netflix, browsers and windowed apps):
-//!   the right stick moves the pointer (hold LT for precision), the left stick scrolls
+//!   the right stick moves the pointer (click R3 for precision), the left stick scrolls
 //!   (or moves the pointer too, if chosen), A clicks (hold to drag), B right-clicks,
-//!   D-pad up/down scrolls, Y opens the keyboard, View returns to the console.
+//!   D-pad up/down scrolls, left/right skip in videos, X play/pause, Menu full screen,
+//!   LT/RT volume, L3 mute, Y opens the keyboard, View returns to the console.
 //!   While the on-screen keyboard is open, the buttons drive the keyboard.
 
 use crate::keys;
@@ -252,6 +253,8 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
     let mut prev: u32 = 0;
     let mut repeat_at: [Option<Instant>; 4] = [None; 4];
     let mut b_repeat_at: Option<Instant> = None;
+    let mut trig_repeat: [Option<Instant>; 2] = [None; 2];
+    let mut slow_pointer = false;
     let mut chord_used = false;
     let mut acc = (0.0f32, 0.0f32);
     let mut scroll_acc = (0.0f32, 0.0f32);
@@ -341,8 +344,8 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
         // Pointer from the sticks: only on the desktop, never in the console or a game.
         if mode == MODE_DESKTOP {
             let mut scale = shared.cursor_speed.load(Ordering::SeqCst).clamp(25, 300) as f32 / 100.0;
-            if st.Gamepad.bLeftTrigger > 60 {
-                scale *= 0.3; // hold LT for fine pointing
+            if slow_pointer {
+                scale *= 0.3; // R3 toggles fine pointing
             }
             let (mut vx, mut vy) = stick_speed(rx, ry, scale);
             if left_mouse {
@@ -467,6 +470,23 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
                     repeat_at[i - 12] = Some(now + Duration::from_millis(380));
                 }
                 true
+            } else if desk && bit & (B_LT | B_RT) != 0 {
+                // Volume on the triggers repeats while held.
+                let k = if bit == B_LT { 0 } else { 1 };
+                if pressed & bit != 0 {
+                    trig_repeat[k] = Some(now + Duration::from_millis(350));
+                    true
+                } else if cur & bit != 0 {
+                    match trig_repeat[k] {
+                        Some(t) if now >= t => {
+                            trig_repeat[k] = Some(now + Duration::from_millis(110));
+                            true
+                        }
+                        _ => false,
+                    }
+                } else {
+                    false
+                }
             } else if cur & bit != 0 && bit & DIRS != 0 {
                 match repeat_at[i - 12] {
                     Some(t) if now >= t => {
@@ -497,8 +517,17 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
                     "B" => keys::mouse_right_click(),
                     "Up" => keys::mouse_wheel(120),
                     "Down" => keys::mouse_wheel(-120),
-                    "Left" => keys::mouse_hwheel(-120),
-                    "Right" => keys::mouse_hwheel(120),
+                    // Media controls for videos and music in apps and on the desktop.
+                    "Left" => keys::tap(keys::VK_LEFT),
+                    "Right" => keys::tap(keys::VK_RIGHT),
+                    "X" => {
+                        crate::media::key("play_pause");
+                    }
+                    "Menu" => media_fullscreen(fg),
+                    "RT" => keys::tap(keys::VK_VOLUME_UP),
+                    "LT" => keys::tap(keys::VK_VOLUME_DOWN),
+                    "L3" => keys::tap(keys::VK_VOLUME_MUTE),
+                    "R3" => slow_pointer = !slow_pointer,
                     "Y" => cb(PadEvent::Desktop("keyboard")),
                     "View" => cb(PadEvent::Desktop("home")),
                     "LB" => keys::tap(keys::VK_BROWSER_BACK),
@@ -513,6 +542,24 @@ fn run<F: Fn(PadEvent)>(shared: Arc<Shared>, cb: F) {
             chord_used = false;
         }
         prev = cur;
+    }
+}
+
+const BROWSERS: [&str; 6] = ["chrome.exe", "msedge.exe", "brave.exe", "firefox.exe", "opera.exe", "vivaldi.exe"];
+const VIDEO_SITES: [&str; 9] = ["youtube", "netflix", "prime video", "hotstar", "disney", "jiocinema", "twitch", "sonyliv", "zee5"];
+const PLAYERS: [&str; 8] = ["stremio", "vlc", "mpc-hc", "potplayer", "mpv", "netflix", "plex", "kodi"];
+
+/// Full screen on/off: a video player's own full screen ("f") where there is one,
+/// otherwise the window's full screen (F11).
+fn media_fullscreen(fg: isize) {
+    let proc = window::process_name(fg).to_lowercase();
+    let title = window::title(fg).to_lowercase();
+    let video_site = BROWSERS.contains(&proc.as_str()) && VIDEO_SITES.iter().any(|v| title.contains(v));
+    let player = PLAYERS.iter().any(|p| proc.contains(p)) || title.contains("prime video");
+    if video_site || player {
+        keys::tap(keys::VK_F);
+    } else {
+        keys::tap(keys::VK_F11);
     }
 }
 
