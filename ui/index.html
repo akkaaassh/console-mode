@@ -911,7 +911,7 @@ function vHome(){
    <button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button>
    <button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button>
    <button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>
-   ${batHtml()}<span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
+   <span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
   </div></header>
  <div class="tiles" style="transform:translateX(${-off}px)">${tiles}</div>
  <div class="tname" style="left:${nameLeft}px">${esc(g.t)}</div>
@@ -924,7 +924,7 @@ function vHome(){
   <span style="font-size:14px;color:rgba(255,255,255,.75);margin-left:6px">${ap?g.s:gmeta(g)}${g.last&&g.last!=='Never'?' · '+(ap?'opened ':'played ')+g.last.toLowerCase():''}</span>
  </div>
  <div class="hint" style="position:absolute;left:48px;top:560px"><span><b>←→</b>Choose</span><span><b>↑↓</b>Move</span><span><b>A</b>${ap?'Open':'Play'}</span><span><b>X</b>Options</span><span><b>LB</b><b>RB</b>Games / Apps</span><span><b>Y</b>Library</span><span><b>Menu</b>Settings</span><span><b>Guide</b>Quick menu</span></div>
- <section style="position:absolute;left:48px;right:48px;bottom:26px;display:flex;gap:14px">${pills}</section>`;
+ <section style="position:absolute;left:48px;right:48px;bottom:26px;display:flex;gap:14px">${pills}${statusHtml()}</section>`;
 }
 function emptyHome(ap){
  S.hz=S.hz==='header'?'header':'empty';
@@ -932,7 +932,7 @@ function emptyHome(ap){
  const btns=[['rescan:'+(ap?'apps':'games'),'Scan again'],...(ap?[]:[['addgame','Add a game']]),['go:desktop','Desktop']];
  return `<header style="position:absolute;left:48px;right:48px;top:22px;display:flex;align-items:center;justify-content:space-between">
   <nav style="display:flex;gap:26px"><button class="hn ${kf('header',0)}" data-act="htab:games" style="${ap?'color:rgba(255,255,255,.55)':'font-weight:600'}">Games</button><button class="hn ${kf('header',1)}" data-act="htab:apps" style="${ap?'font-weight:600':'color:rgba(255,255,255,.55)'}">Apps</button></nav>
-  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>${batHtml()}<span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
+  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button><span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
  <section style="position:absolute;left:48px;top:240px;width:640px;display:flex;flex-direction:column;gap:18px"><div class="h" style="font-size:40px;font-weight:700;line-height:1.05">${ap?'Apps':'Games'}</div><p class="muted" style="margin:0;font-size:16px">${msg}</p>
  <div style="display:flex;gap:12px">${btns.map((b,i)=>`<button class="btn ${i===0?'pri':''} ${kf('empty',i)}" data-act="${b[0]}">${b[1]}</button>`).join('')}</div></section>
  <div class="hint" style="position:absolute;left:48px;bottom:28px"><span><b>LB</b><b>RB</b>Games / Apps</span><span><b>↑</b>Top bar</span><span><b>Menu</b>Settings</span><span><b>View</b>Desktop</span></div>`;
@@ -1760,17 +1760,20 @@ if(OVERLAY){
 function batSvg(pct,charging){const w=Math.max(1,Math.round(16*Math.max(0,Math.min(100,pct))/100)),col=pct<=15&&!charging?'#ff8a7a':'currentColor';
  return `<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="1" width="21" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="23" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect x="3.5" y="3.5" width="${w}" height="7" rx="1.5" fill="${col}"/>${charging?'<path d="M12.5 2.5 9 7.5h3l-1 4 3.6-5h-3z" fill="#0b1220" stroke="#fff" stroke-width=".8"/>':''}</svg>`}
 const PADLV=['empty','low','medium','full'];
-function batHtml(){let h='';const p=S.padBat,b=S.pcBat;
- if(p){const lv=Math.max(0,Math.min(3,p.level));h+=`<span class="bat ${lv===0?'low':''}" title="Controller battery: ${PADLV[lv]}" aria-label="Controller battery ${PADLV[lv]}">${ic('pad',18)}<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${i*7}" y="${8-i*3}" width="5" height="${4+i*3}" rx="1.2" fill="currentColor" opacity="${i<lv?1:.28}"/>`).join('')}</svg></span>`}
- if(b)h+=`<span class="bat ${b.percent<=15&&!b.plugged?'low':''}" title="PC battery" aria-label="PC battery ${b.percent}%${b.charging?', charging':''}">${batSvg(b.percent,b.charging)}${b.percent}%</span>`;
- return h}
+const PLUG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>';
+function statusHtml(){if(!S.padSeen&&!S.pcSeen)return'';const p=S.padBat,b=S.pcBat;let h='';
+ if(S.padSeen){if(p){const lv=p.level;h+=`<span class="bat ${lv===0?'low':''}" title="Controller" aria-label="Controller ${lv!=null?'battery '+PADLV[lv]:p.kind==='wired'?'wired':'connected'}">${ic('pad',22)}${lv!=null?`<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${i*7}" y="${8-i*3}" width="5" height="${4+i*3}" rx="1.2" fill="currentColor" opacity="${i<lv?1:.28}"/>`).join('')}</svg>`:`<small style="font-size:12px;color:#a9b4cc">${p.kind==='wired'?'Wired':'Connected'}</small>`}</span>`}
+  else h+=`<span class="bat" style="opacity:.55" aria-label="No controller">${ic('pad',22)}<small style="font-size:12px">None</small></span>`}
+ if(S.pcSeen){if(b)h+=`<span class="bat ${b.percent<=15&&!b.plugged?'low':''}" title="PC battery" aria-label="PC battery ${b.percent}%${b.charging?', charging':''}">${batSvg(b.percent,b.charging)}${b.percent}%</span>`;
+  else h+=`<span class="bat" title="PC power" aria-label="PC on mains power">${ic('tv',20)}${PLUG}</span>`}
+ return `<div class="stpill" style="margin-left:auto;align-self:center;height:48px;padding:0 18px;border-radius:24px;display:flex;gap:16px;align-items:center;background:var(--gbg);border:1px solid var(--gbrd);box-shadow:var(--ghi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)">${h}</div>`}
 function hm(sec){const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?`${h} h ${m} min`:`${m} min`}
 function pcBatHtml(){const b=S.pcBat;if(!b)return'';
  const st=b.charging?'Charging':b.plugged?'Plugged in':b.secs_left?'About '+hm(b.secs_left)+' left':'On battery';
  return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic('bolt',16)}Battery</div><div style="display:flex;gap:16px;align-items:center;width:560px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)"><span class="bat ${b.percent<=15&&!b.plugged?'low':''}" style="font-size:22px;font-weight:600">${batSvg(b.percent,b.charging)}${b.percent}%</span><span style="font-size:14px;color:#c9d2e6">${st}${b.saver?' · Battery saver is on':''}</span></div></div>`}
 async function pollBatteries(){if(!NATIVE||OVERLAY)return;
  const [p,b]=await Promise.all([invoke('pad_battery'),invoke('pc_battery')]);
- const ch=JSON.stringify([p,b])!==JSON.stringify([S.padBat,S.pcBat]);S.padBat=p||null;S.pcBat=b||null;
+ const ch=!S.padSeen||JSON.stringify([p,b])!==JSON.stringify([S.padBat,S.pcBat]);S.padBat=p||null;S.pcBat=b||null;S.padSeen=S.pcSeen=true;
  if(ch&&!S.away&&(S.screen==='home'||S.screen==='library'||S.screen==='settings')&&!S.sheet&&!S.conn)render()}
 function spSetupHtml(){const ok=spConnected();
  if(NATIVE&&S.qr===undefined){S.qr=null;invoke('qr_svg',{text:'https://developer.spotify.com/dashboard'}).then(v=>{S.qr=v||'';if(S.screen==='settings')render()})}
@@ -1798,7 +1801,7 @@ async function backupRestore(){if(!NATIVE){toast('Restore from a file in the Win
 function setAway(on){if(S.away===on)return;S.away=on;document.documentElement.classList.toggle('away',on);if(!on){render();pollBatteries()}}
 if(NATIVE&&!OVERLAY){
  try{const w=window.__TAURI__.webviewWindow.getCurrentWebviewWindow();w.listen('tauri://blur',()=>setAway(true));w.listen('tauri://focus',()=>setAway(false))}catch(e){}
- setInterval(()=>{if(!S.away)pollBatteries()},30000);setTimeout(pollBatteries,1500);
+ setInterval(()=>{if(!S.away)pollBatteries()},10000);setTimeout(pollBatteries,1500);
 }
 /* ---------- timers, scaling ---------- */
 setInterval(()=>{

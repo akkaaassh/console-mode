@@ -798,7 +798,7 @@ async fn backup_open(app: AppHandle) -> Result<Option<String>, String> {
     std::fs::read_to_string(path).map(Some).map_err(|e| e.to_string())
 }
 
-/// Controller battery: { level: 0-3, kind } or null when wired / unknown.
+/// Connected controller: { level: 0-3 or null, kind } or null when none is connected.
 #[tauri::command]
 async fn pad_battery() -> Option<serde_json::Value> {
     native::input::pad_battery().map(|(l, k)| serde_json::json!({ "level": l, "kind": k }))

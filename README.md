@@ -30,7 +30,7 @@ New in v0.7:
 - While Console Mode runs the taskbar is set to auto-hide, so full-screen apps use the whole screen with no empty strip. Your own taskbar setting comes back on the desktop and when you quit. The tray icon also has **Show taskbar**.
 - Apps open full screen: browsers with F11, Store apps with their own full-screen mode, other apps borderless.
 - Particles, animations and live stats pause while you're in a game or app.
-- Controller battery next to the clock (wireless controllers), and PC battery on laptops (Home and **Settings › TV & power**).
+- Controller and power status at the bottom right of Home: battery level for wireless controllers that report it (otherwise Connected or Wired), and the PC battery on laptops or a plug on desktops. Laptop battery details are in **Settings › TV & power**.
 - **Settings › Startup › Back up / Restore settings** saves everything except your Spotify sign-in to one file.
 - Easier Spotify setup with a QR code for the dashboard, and the SteamGridDB key moved to an optional Advanced spot.
 
