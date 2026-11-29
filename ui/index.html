@@ -111,7 +111,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;pad
 .pwr{width:96px;display:flex;flex-direction:column;align-items:center;gap:10px;color:#eef2fb}
 .pwr .pc{width:72px;height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center;background:var(--gbtn);border:1px solid rgba(255,255,255,.14);box-shadow:var(--ghi);transition:background .12s,color .12s}
 .pwr .pl{font-size:13px;font-weight:600;text-align:center;line-height:1.25}
-.pwr.sf{outline:none!important;background:transparent!important;box-shadow:none!important;color:#eef2fb!important}.pwr.sf .pc{background:#fff;color:#070b16;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.pwr.sf:not(.gimg):not(.tile){outline:none!important;background:transparent!important;box-shadow:none!important;color:#eef2fb!important}.pwr.sf:not(.gimg):not(.tile) .pc{background:#fff;color:#070b16;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .pwr:hover .pc{background:rgba(255,255,255,.18)}
 #crop{position:absolute;inset:0;z-index:29;display:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);width:max-content;max-width:100%}
@@ -288,11 +288,11 @@ function vGame(){
  <div style="margin-top:10px;color:rgba(255,255,255,.8)">${g.app?'Pretend app open, full screen':'Pretend game running'} · <span id="gt">${mmss(secs)}</span></div></div>
  <div class="hint" style="position:absolute;left:0;right:0;bottom:28px;justify-content:center;color:#fff"><span><b>Guide</b>or <b>View+Menu</b>or <b>G</b>open the quick menu</span></div>`;
 }
-const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Sounds','sounds','The sounds you hear while moving around, choosing and going back.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
+const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Sounds','sounds','The sounds you hear while moving around, choosing and going back.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
 const SORT=[['recent','Recently played'],['name','Name A–Z'],['installed','Recently installed']];
 function groups(){
  const s=SECS[S.set.sec][1];
- if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'btn',opts:[['unhide','Unhide everything']]}];
+ if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'btn',opts:[['unhide','Bring back removed apps and games']]}];
  if(s==='sounds')return[{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]}];
  if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
  if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
@@ -371,7 +371,7 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(a==='connwifi'||a==='connbt'){openConn(a==='connwifi'?'wifi':'bt');return}
   if(a==='updinstall'){updInstall();return}
   if(a==='artall')artAll();if(a==='artclear')artClear();
-  if(a==='unhide'){for(const k in HIDDEN)delete HIDDEN[k];keep('cm-hidden',HIDDEN);toast('Everything is visible again')}
+  if(a==='unhide'){for(const k in HIDDEN)delete HIDDEN[k];keep('cm-hidden',HIDDEN);toast('Removed apps and games are back')}
   if(a==='spconnect'){const el=document.getElementById('fld-spClient');if(el){PREF.spClient=el.value.trim();savePref()}spConnect()}
   if(a==='spdisconnect'){SPT={};keep('cm-spotify',SPT);S.queue=[];toast('Spotify disconnected')}}
  render();
@@ -665,7 +665,7 @@ const PLAYED=store('cm-played',{}),FAV=store('cm-fav',{}),HIDDEN=store('cm-hidde
 let CUSTOM=store('cm-custom',[]);
 const savePlayed=()=>keep('cm-played',PLAYED);
 const gid=g=>g.id||g.t;
-const visible=g=>PREF.showHidden||!HIDDEN[gid(g)];
+const visible=g=>!HIDDEN[gid(g)];
 function ago(ts){if(!ts)return 'Never';const d=Math.floor((Date.now()/1000-ts)/86400);return d<=0?'Today':d===1?'Yesterday':d<30?d+' days ago':d<60?'Last month':Math.floor(d/30)+' months ago'}
 const isoDate=s=>s?new Date(s*1000).toISOString():'';
 const fsrc=p=>p?window.__TAURI__.core.convertFileSrc(p).replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'):null;
@@ -885,7 +885,7 @@ function vHome(){
  S.heroBg=`${g.hero?fitBg(g.hero,fitOf(g,'hero'),16/9)+',':''}radial-gradient(90% 100% at 75% 35%,${g.c2} 0%,${g.c1} 45%,#05070d 100%)`;
  const onTiles=S.hz==='tiles';
  const tiles=list.map((x,i)=>`<button class="tile ${x.add?'add':''} ${i===cs?(onTiles?'on':'sel'):''}" data-act="sel:${i}" aria-label="${esc(x.t)}" style="background:${grad(x)}">${x.add?'+':!x.cover&&x.icon?`<img class="tic" src="${esc(x.icon)}" alt="" onerror="this.remove()">`:!x.cover?`<span style="position:absolute;left:8px;right:8px;top:8px;font:700 12px 'Space Grotesk',sans-serif;line-height:1.1;text-align:left">${esc(x.t)}</span>`:''}${S.game===x?'<em>Running</em>':''}</button>`).join('');
- const tx=48+cs*96,off=Math.max(0,tx+120-(1280-48)),nameLeft=Math.max(48,Math.min(tx-off,1280-48-340));
+ const tx=48+cs*96,off=Math.max(0,tx-(1280-48-340)),nameLeft=tx-off;
  const pills=homePills().map((p,i)=>{
   if(p==='cont')return `<button class="pill ${kf('pills',i)}" data-act="pill:cont"><span class="pi" style="background:${grad(S.game)}">${ICON.play}</span><span class="pt"><small>${S.game.app?'Back to':'Continue'}</small><b>${esc(S.game.t)}</b></span></button>`;
   if(p==='music'){const m=nowMedia();return `<button class="pill ${kf('pills',i)}" data-act="pill:music"><span class="pi" style="background:${artBg(m)}"></span><span class="pt"><small>${m?(m.playing?'Now playing':'Paused'):'Music'}</small><b>${m?esc(m.title):'Nothing playing'}</b></span></button>`}
@@ -1032,7 +1032,7 @@ function openOpts(g){
   {label:FAV[id]?'Remove from favourites':'Add to favourites',icon:FAV[id]?'starOff':'star',fn:()=>{if(FAV[id])delete FAV[id];else FAV[id]=1;keep('cm-fav',FAV);g.tags=FAV[id]?['fav']:g.tags.filter(t=>t!=='fav');toast(FAV[id]?'Added to favourites':'Removed from favourites');render()}},
   {label:'Rename',icon:'edit',fn:()=>renameItem(g)},
   {label:'Change artwork…',icon:'image',fn:()=>openGallery(g)},
-  ...(g.app&&!g.customApp&&g.kind!=='webapp'?[{label:'Hide from Apps',icon:'eye',fn:()=>{HIDDEN[id]=1;keep('cm-hidden',HIDDEN);toast(g.t+' hidden · Settings › Home & appearance › Unhide everything');S.asel=Math.max(0,S.asel-1);render()}}]:[]),
+  ...(g.app&&!g.customApp&&g.kind!=='webapp'?[{label:'Remove from Apps',icon:'trash',danger:true,fn:()=>{HIDDEN[id]=1;keep('cm-hidden',HIDDEN);toast('Removed '+g.t+' · bring it back in Settings › Home & appearance');S.asel=Math.max(0,S.asel-1);render()}}]:[]),
   ...(g.folder?[{label:'Open install folder',icon:'folder',fn:()=>invoke('open_folder',{path:g.folder}).then(ok=>{if(ok)invoke('go_desktop');else toast('Couldn’t open the folder')})}]:[]),
   ...(g.kind==='webapp'?[{label:'Remove from apps',icon:'trash',danger:true,fn:()=>{WEBAPPS=WEBAPPS.filter(w=>w.id!==id);keep('cm-webapps',WEBAPPS);toast('Removed '+g.t);if(NATIVE)loadApps();else render()}}]:[]),
   ...(g.customApp?[{label:'Remove from apps',icon:'trash',danger:true,fn:()=>{CUSTOMAPPS=CUSTOMAPPS.filter(c=>c.id!==id);keep('cm-custom-apps',CUSTOMAPPS);toast('Removed '+g.t);if(NATIVE)loadApps();else render()}}]:[]),
