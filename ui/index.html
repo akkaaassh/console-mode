@@ -236,7 +236,7 @@ const APPS=[
 ['2023-01-10','2023-04-02','2022-11-11','2025-06-01','2025-03-30','2021-08-08','2024-02-02','2025-12-12','2024-09-09'].forEach((d,i)=>APPS[i].inst=d);
 let LPC=0;
 const sortBy=(list,m)=>[...list].sort(m==='name'?(a,b)=>a.t.localeCompare(b.t):m==='installed'?(a,b)=>(b.inst||'').localeCompare(a.inst||''):(a,b)=>a.lp-b.lp);
-const DEFPREF={leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true,sounds:true,sfxVol:60,fullApps:true};
+const DEFPREF={leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true,sounds:true,sfxVol:60,fullApps:true,tbAuto:false};
 let PREF={...DEFPREF};
 try{Object.assign(PREF,JSON.parse(localStorage.getItem('cm-pref')||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem('cm-pref',JSON.stringify(PREF))}catch(e){}};
@@ -297,7 +297,7 @@ const SECS=[['Home & appearance','appearance','Choose which games and apps show 
 const SORT=[['recent','Recently played'],['name','Name A–Z'],['installed','Recently installed']];
 function groups(){
  const s=SECS[S.set.sec][1];
- if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'btn',opts:[['unhide','Bring back removed apps and games']]}];
+ if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'tog',k:'tbAuto',label:'Auto-hide the taskbar so apps fill the whole screen (experimental)'},{t:'btn',opts:[['unhide','Bring back removed apps and games']]}];
  if(s==='sounds')return[{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]}];
  if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
  if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
@@ -363,7 +363,7 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(g.k==='res'||g.k==='hz')toast(`Display set to ${PREF.res.replace('×',' × ')} at ${PREF.hz} Hz`);
   if(g.k==='sortGames'){S.sel=0;S.lsel=0}if(g.k==='sortApps')S.asel=0}
  else if(g.t==='tog'&&(g.k==='radioWifi'||g.k==='radioBt')){const kind=g.k==='radioWifi'?'wifi':'bluetooth',on=!PREF[g.k];sfx(on?'toggleOn':'toggleOff');if(NATIVE)invoke('radio_set',{kind,on}).then(ok=>{if(ok){PREF[g.k]=on;toast((kind==='wifi'?'Wi-Fi ':'Bluetooth ')+(on?'on':'off'))}else toast('Windows didn’t allow that');render()});else{PREF[g.k]=on;render()}}
- else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];sfx(PREF[g.k]?'toggleOn':'toggleOff');savePref();if(g.k==='fullApps'&&NATIVE)invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
+ else if(g.t==='tog'){PREF[g.k]=!PREF[g.k];sfx(PREF[g.k]?'toggleOn':'toggleOff');savePref();if(g.k==='fullApps'&&NATIVE)invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});if(g.k==='tbAuto'&&NATIVE)invoke('set_taskbar_autohide',{on:!!PREF.tbAuto});toast(g.label+(PREF[g.k]?': on':': off'));if(g.k==='homeScreen')invoke('set_home_screen',{on:!!PREF.homeScreen});if(g.k==='showHidden'){S.sel=0;S.asel=0;S.lsel=0}}
  else if(g.t==='field'){const el=document.getElementById('fld-'+g.k);if(el)openOsk(el)}
  else if(g.t==='slider'){}
  else if(g.t==='map'){st.listen=g.keys[oi]}
@@ -1597,7 +1597,7 @@ const IC={
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const ic=(k,sz=18)=>IC[k]?`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
 const SECIC={sounds:'music',conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
-const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
+const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',tbAuto:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
 const BIC={backup:'download',restore:'reset',sndfolder:'folder',sndbuiltin:'reset',connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
 
 /* ---------- menu sounds: Console Mode's own, or files from a folder on this PC ---------- */
@@ -1740,7 +1740,7 @@ if(OVERLAY){
  ev.listen('padstatus',e=>{S.pad=e.payload?'Xbox-style controller':'';if(S.screen==='home')render()});
  ev.listen('spotify_code',e=>spFinish(e.payload||{}));
  ev.listen('update-progress',e=>{const p=e.payload||{};if(S.upd){S.upd.pct=p.total?p.done/p.total*100:null;S.upd.busy=p.total&&p.done>=p.total?'Installing… Console Mode will reopen':'Downloading…';if(S.screen==='settings')render()}});
- invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});
+ invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});invoke('set_taskbar_autohide',{on:!!PREF.tbAuto});
  setInterval(pollDownloads,5000);setTimeout(pollDownloads,2500);
  sndPreload();setTimeout(()=>sfx('startup'),600);
  document.addEventListener('mousemove',e=>{S.ct=Date.now();S.mx=e.clientX;S.my=e.clientY;hover()});

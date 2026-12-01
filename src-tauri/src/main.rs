@@ -222,6 +222,14 @@ fn set_fullscreen_apps(state: State<AppState>, on: bool) {
 }
 
 #[tauri::command]
+fn set_taskbar_autohide(on: bool) {
+    native::window::TB_AUTOHIDE.store(on, Ordering::SeqCst);
+    if !on {
+        native::window::set_taskbar(false); // puts the user's own setting back
+    }
+}
+
+#[tauri::command]
 async fn downloads() -> Vec<native::games::Download> {
     native::games::downloads()
 }
@@ -1285,6 +1293,7 @@ fn main() {
             generic_icon,
             pick_folder,
             backup_save,
+            set_taskbar_autohide,
             backup_open,
             pad_battery,
             pc_battery,

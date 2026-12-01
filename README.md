@@ -27,7 +27,7 @@ Works with Xbox-style controllers (XInput), including most third-party pads in X
 
 New in v0.7:
 - The quick menu stays with the app or game it was opened over: closing it hands the controller straight back to the app, and if the launcher ever comes up by mistake, Guide brings the quick menu back over that app.
-- While Console Mode runs the taskbar is set to auto-hide, so full-screen apps use the whole screen with no empty strip. Your own taskbar setting comes back on the desktop and when you quit. The tray icon also has **Show taskbar**.
+- Optional (off by default, experimental): auto-hide the taskbar so apps fill the whole screen, in **Settings › Home & appearance**. Your own taskbar setting comes back on the desktop and when you quit. The tray icon also has **Show taskbar**.
 - Apps open full screen: browsers with F11, Store apps with their own full-screen mode, other apps borderless.
 - Particles, animations and live stats pause while you're in a game or app.
 - Controller and power status at the bottom right of Home: battery level for wireless controllers that report it (otherwise Connected or Wired), and the PC battery on laptops or a plug on desktops. Laptop battery details are in **Settings › TV & power**.

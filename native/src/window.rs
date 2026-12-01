@@ -318,7 +318,9 @@ pub fn make_borderless_fullscreen(h: isize) -> bool {
 /// auto-hide, so the space it normally keeps free goes back to apps (no empty strip).
 /// The user's own auto-hide setting is remembered and put back.
 pub fn set_taskbar(visible: bool) {
-    taskbar_autohide(!visible);
+    // auto-hide is opt-in: switching it on and off makes Windows re-lay-out every window.
+    // When it's off we only put back a setting an earlier build changed.
+    taskbar_autohide(!visible && TB_AUTOHIDE.load(std::sync::atomic::Ordering::SeqCst));
     unsafe {
         let cmd = if visible { SW_SHOW } else { SW_HIDE };
         for cls in ["Shell_TrayWnd", "Shell_SecondaryTrayWnd"] {
@@ -347,6 +349,9 @@ pub fn windows_of(pid: u32) -> Vec<isize> {
     }
     out
 }
+
+/// Settings › "Auto-hide the taskbar while apps are open". Off by default.
+pub static TB_AUTOHIDE: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 const TB_KEY: &str = "Software\\ConsoleMode";
 
