@@ -1,4 +1,4 @@
-name: Build Windows installer
+name: Build CouchMode
 
 on:
   push:
@@ -27,7 +27,9 @@ jobs:
 
       - uses: swatinem/rust-cache@v2
         with:
-          workspaces: "src-tauri -> target"
+          workspaces: |
+            src-tauri -> target
+            setup -> target
 
       - name: Install Tauri CLI
         run: npm install
@@ -46,11 +48,26 @@ jobs:
           set -o pipefail
           npx tauri build 2>&1 | tee build.log
 
+      # The CouchMode Setup app: our own installer window, carrying the NSIS installer inside.
+      - name: Build setup app
+        shell: bash
+        env:
+          CM_BUILD: ${{ github.run_number }}
+        run: |
+          set -o pipefail
+          nsis=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          export CM_PAYLOAD="$PWD/$nsis"
+          cargo build --release --manifest-path setup/Cargo.toml 2>&1 | tee setup.log
+          mkdir -p dist
+          cp "$nsis" dist/
+          cp setup/target/release/couchmode-setup.exe dist/CouchMode-Setup.exe
+          ls -la dist
+
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: ConsoleMode-installer
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          name: CouchMode-installer
+          path: dist/*.exe
 
       - name: Read version
         id: ver
@@ -64,9 +81,9 @@ jobs:
         with:
           tag_name: build-${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          name: Console Mode v${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
-          body: Download the .exe below and run it to install or update Console Mode. Your settings are kept.
-          files: src-tauri/target/release/bundle/nsis/*.exe
+          name: CouchMode v${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
+          body: Download **CouchMode-Setup.exe** below and run it to install CouchMode. If you already have it (or Console Mode), it updates itself from Settings › Updates and keeps your settings.
+          files: dist/*.exe
           make_latest: true
           fail_on_unmatched_files: true
 
@@ -80,7 +97,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/logs" && cd "$RUNNER_TEMP/logs"
           git init -q && git checkout -q -b ci-logs
           echo "${{ job.status }} ${GITHUB_SHA}" > status.txt
-          for f in test.log build.log; do
+          for f in test.log build.log setup.log; do
             if [ -f "$GITHUB_WORKSPACE/$f" ]; then
               sed -r 's/\x1B\[[0-9;]*[A-Za-z]//g' "$GITHUB_WORKSPACE/$f" > "$f"
             fi

@@ -3,3 +3,5 @@ target/
 src-tauri/gen/
 build.log
 .DS_Store
+setup/gen/
+setup/Cargo.lock

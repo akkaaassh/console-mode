@@ -1,4 +1,4 @@
-# Console Mode
+# CouchMode
 
 A console-style launcher for Windows that you drive with a controller.
 
@@ -6,7 +6,7 @@ A console-style launcher for Windows that you drive with a controller.
 
 1. Open **Releases → Latest build** in this repo.
 2. Download the `.exe` and run it. It installs for your user only, so no admin prompt.
-3. Console Mode opens full screen. Turn on **Settings → Startup → Open Console Mode when Windows starts** to have it open after you sign in.
+3. CouchMode opens full screen. Turn on **Settings → Startup → Open CouchMode when Windows starts** to have it open after you sign in.
 
 Windows SmartScreen may warn that the app is unrecognised, because the installer isn't code-signed yet. Choose **More info → Run anyway**.
 
@@ -23,7 +23,17 @@ Windows SmartScreen may warn that the app is unrecognised, because the installer
 
 Works with Xbox-style controllers (XInput), including most third-party pads in XInput mode.
 
-## What it does (v0.7)
+## What it does (v0.8)
+
+New in v0.8, the CouchMode release:
+- **New name and look:** CouchMode, with the sofa C icon and the Night in colours (midnight, indigo, cream, and pink as the accent).
+- **CouchMode Setup:** download `CouchMode-Setup.exe` from Releases for a full-screen-style installer you can drive with the controller: Install, Options (start with Windows, desktop shortcut, PIN pad, install location), progress with tips, then Launch.
+- **Moving from Console Mode** happens on its own: the update installs CouchMode, keeps your settings and start-with-Windows, and removes the old app.
+- **Settings redesigned:** Home & Library, Connections, TV & Power, Controller (with a button diagram), Sound, Apps & Desktop, Spotify Connect, System and Updates. Bigger text for the TV, one row style, pink switches, side panels, and "check for updates automatically".
+- **Home:** the bottom-right status button opens a power mode menu (Power saver, Balanced, Performance); top buttons are Library, Desktop, Connections, Settings and Power.
+- Settings are also saved to a backup file outside the app, so they come back after a reinstall.
+
+### v0.7
 
 New in v0.7:
 - The quick menu stays with the app or game it was opened over: closing it hands the controller straight back to the app, and if the launcher ever comes up by mistake, Guide brings the quick menu back over that app.
@@ -46,7 +56,7 @@ New in v0.7:
 - **Change artwork** from a game's or app's ··· menu: Steam or SteamGridDB images, a different match, another name, an image link, or an image from your PC.
 - **Web apps**: Chrome and Edge installed web apps show up in Apps, and **+ Add web app** turns any website into a full-screen app tile.
 - **Updates**: Settings › Updates checks GitHub for a newer build and installs it.
-- **Close to tray**: from Power or Settings › Startup. The controller mouse keeps working; open Console Mode again from the icon by the clock.
+- **Close to tray**: from Power or Settings › Startup. The controller mouse keeps working; open CouchMode again from the icon by the clock.
 
 ### Controller in apps and on the desktop
 
@@ -60,11 +70,11 @@ New in v0.7:
 | D-pad ↑ ↓ | PC volume up / down · **L3** mute |
 | Left stick | Scroll |
 | LB / RB | Back / forward |
-| Y | On-screen keyboard · **View** back to Console Mode |
+| Y | On-screen keyboard · **View** back to CouchMode |
 
 ### Sounds
 
-Console Mode has its own menu sounds. In **Settings › Sounds** you can pick a folder of your own numbered sound files instead; they're only read from your PC.
+CouchMode has its own menu sounds. In **Settings › Sounds** you can pick a folder of your own numbered sound files instead; they're only read from your PC.
 
 ### Connecting Spotify (optional, for the music panel)
 
@@ -74,7 +84,7 @@ Play, pause, skip and volume work with any music app without this. Connecting ad
 2. Add the Redirect URI `http://127.0.0.1:43821/callback` and tick **Web API**.
 3. Copy the app's Client ID into **Settings › Music**, then press **Connect Spotify** and sign in.
 
-If you connected before v0.4, press **Reconnect Spotify** once so Console Mode can read your library and start playback. Starting playback needs Spotify Premium.
+If you connected before v0.4, press **Reconnect Spotify** once so CouchMode can read your library and start playback. Starting playback needs Spotify Premium.
 
 ## Not yet
 

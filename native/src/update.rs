@@ -33,10 +33,12 @@ pub fn latest() -> Result<Release, String> {
         .map_err(|e| e.to_string())?;
     let tag = v.get("tag_name").and_then(|t| t.as_str()).unwrap_or("");
     let build = tag.trim_start_matches("build-").parse::<u32>().map_err(|_| format!("Unexpected release tag {tag}"))?;
-    let asset = v
-        .get("assets")
-        .and_then(|a| a.as_array())
-        .and_then(|a| a.iter().find(|x| x.get("name").and_then(|n| n.as_str()).is_some_and(|n| n.ends_with(".exe"))))
+    let assets = v.get("assets").and_then(|a| a.as_array()).cloned().unwrap_or_default();
+    let name = |x: &Value| x.get("name").and_then(|n| n.as_str()).unwrap_or("").to_ascii_lowercase();
+    let asset = assets
+        .iter()
+        .find(|x| name(x).ends_with("_x64-setup.exe"))
+        .or_else(|| assets.iter().find(|x| name(x).ends_with(".exe")))
         .ok_or("The newest release has no installer")?;
     Ok(Release {
         build,
@@ -87,7 +89,7 @@ pub fn install_and_restart(installer: &std::path::Path) -> Result<(), String> {
     let script = format!(
         r#"$log = '{log}'
 function L($m) {{ Add-Content -Path $log -Value ("$(Get-Date -Format s)  $m") }}
-Set-Content -Path $log -Value "Console Mode update"
+Set-Content -Path $log -Value "CouchMode update"
 try {{
   for ($i = 0; $i -lt 40 -and (Get-Process -Name '{name}' -ErrorAction SilentlyContinue); $i++) {{ Start-Sleep -Milliseconds 250 }}
   L "old app closed: $(-not (Get-Process -Name '{name}' -ErrorAction SilentlyContinue))"

@@ -169,9 +169,9 @@ mod imp {
 
     /// Apps whose search boxes take focus on their own (Start, Search, the taskbar):
     /// clicking them must not pop the keyboard up.
-    const NO_KEYBOARD: [&str; 7] = [
+    const NO_KEYBOARD: [&str; 9] = [
         "searchhost.exe", "searchapp.exe", "startmenuexperiencehost.exe", "shellexperiencehost.exe",
-        "textinputhost.exe", "searchui.exe", "console-mode.exe",
+        "textinputhost.exe", "searchui.exe", "console-mode.exe", "couchmode.exe", "console mode.exe",
     ];
 
     /// True when the control that has focus is an editable text field and the

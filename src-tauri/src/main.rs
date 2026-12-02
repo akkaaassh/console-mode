@@ -389,12 +389,12 @@ fn spotify_listen(app: AppHandle, port: u16) -> bool {
                 }
             }
             let msg = if code.is_empty() {
-                "Spotify didn't connect. Close this tab and try again from Console Mode."
+                "Spotify didn't connect. Close this tab and try again from CouchMode."
             } else {
-                "Spotify is connected. You can close this tab and go back to Console Mode."
+                "Spotify is connected. You can close this tab and go back to CouchMode."
             };
             let html = format!(
-                "<!doctype html><meta charset=utf-8><title>Console Mode</title><body style=\"margin:0;font:18px system-ui,sans-serif;background:#05070d;color:#fff;display:grid;place-items:center;height:100vh\"><p>{msg}</p></body>"
+                "<!doctype html><meta charset=utf-8><title>CouchMode</title><body style=\"margin:0;font:18px system-ui,sans-serif;background:#05070d;color:#fff;display:grid;place-items:center;height:100vh\"><p>{msg}</p></body>"
             );
             let _ = s.write_all(
                 format!(
@@ -593,7 +593,7 @@ fn sw_open(app: &AppHandle) {
     if native::window::is_visible(ours) && !list.iter().any(|w| w.hwnd == ours) {
         let fg = native::window::foreground();
         let pos = if fg == ours { 0 } else { list.len().min(1) };
-        list.insert(pos, native::capture::Win { hwnd: ours, title: "Console Mode".into(), process: "console-mode.exe".into(), icon: None });
+        list.insert(pos, native::capture::Win { hwnd: ours, title: "CouchMode".into(), process: "CouchMode.exe".into(), icon: None });
     }
     let sel = if list.len() > 1 { 1 } else { 0 };
     *st.sw.lock().unwrap() = list.clone();
@@ -778,8 +778,8 @@ async fn backup_save(app: AppHandle, text: String) -> Result<bool, String> {
     let Some(p) = app
         .dialog()
         .file()
-        .set_title("Save Console Mode settings")
-        .set_file_name("Console Mode settings.json")
+        .set_title("Save CouchMode settings")
+        .set_file_name("CouchMode settings.json")
         .add_filter("Settings backup", &["json"])
         .blocking_save_file()
     else {
@@ -790,13 +790,87 @@ async fn backup_save(app: AppHandle, text: String) -> Result<bool, String> {
     Ok(true)
 }
 
+/// A copy of the settings kept outside the app's data folder, so they survive a
+/// reinstall or the move from Console Mode to CouchMode.
+fn auto_backup_path() -> std::path::PathBuf {
+    let base = std::env::var_os("LOCALAPPDATA").map(std::path::PathBuf::from).unwrap_or_else(std::env::temp_dir);
+    base.join("CouchMode-settings-backup.json")
+}
+
+#[tauri::command]
+async fn auto_backup(text: String) -> bool {
+    std::fs::write(auto_backup_path(), text).is_ok()
+}
+
+#[tauri::command]
+async fn auto_backup_read() -> Option<String> {
+    std::fs::read_to_string(auto_backup_path()).ok()
+}
+
+/// Choices made in the CouchMode setup app, written to the registry before the first start.
+/// Read once, then removed. {startup, pinpad} as 0/1, missing when setup didn't ask.
+#[tauri::command]
+fn setup_options(app: AppHandle) -> serde_json::Value {
+    let root = native::reg::HKEY_CURRENT_USER;
+    let key = "Software\\CouchMode\\Setup";
+    let startup = native::reg::read_dword(root, key, "Startup");
+    let pinpad = native::reg::read_dword(root, key, "PinPad");
+    if let Some(on) = startup {
+        let a = app.autolaunch();
+        let _ = if on == 1 { native::reg::remove_startup_delay(); a.enable() } else { a.disable() };
+    }
+    native::reg::delete_value(root, key, "Startup");
+    native::reg::delete_value(root, key, "PinPad");
+    serde_json::json!({ "startup": startup, "pinpad": pinpad })
+}
+
+/// One-time move from the old "Console Mode" install: keeps start-with-Windows on for the
+/// new app, then quietly uninstalls the old one (its settings are kept: same app data).
+#[tauri::command]
+fn migrate_old(app: AppHandle) -> bool {
+    let root = native::reg::HKEY_CURRENT_USER;
+    let run = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+    if native::reg::read_str(root, run, "Console Mode").is_some() {
+        native::reg::delete_value(root, run, "Console Mode");
+        native::reg::remove_startup_delay();
+        let _ = app.autolaunch().enable();
+    }
+    let script = r#"$ErrorActionPreference = 'SilentlyContinue'
+Start-Sleep -Seconds 6
+$base = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall'
+foreach ($k in Get-ChildItem $base) {
+  $p = Get-ItemProperty $k.PSPath
+  if ($p.DisplayName -ne 'Console Mode') { continue }
+  $u = ($p.UninstallString -replace '"', '')
+  $dir = $p.InstallLocation
+  if (-not $dir) { $dir = Split-Path $u }
+  $dir = $dir.TrimEnd('\') + '\'
+  Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($dir, 'OrdinalIgnoreCase') } | Stop-Process -Force
+  Start-Sleep -Milliseconds 800
+  if (Test-Path $u) { Start-Process -FilePath $u -ArgumentList '/S' -Wait }
+}
+"#;
+    let path = std::env::temp_dir().join("CouchMode-migrate.ps1");
+    if std::fs::write(&path, script).is_err() {
+        return false;
+    }
+    let mut cmd = std::process::Command::new("powershell.exe");
+    cmd.args(["-NoProfile", "-WindowStyle", "Hidden", "-ExecutionPolicy", "Bypass", "-File"]).arg(&path);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000 | 0x0000_0200);
+    }
+    cmd.spawn().is_ok()
+}
+
 /// Reads a settings backup file the user picks.
 #[tauri::command]
 async fn backup_open(app: AppHandle) -> Result<Option<String>, String> {
     let Some(p) = app
         .dialog()
         .file()
-        .set_title("Restore Console Mode settings")
+        .set_title("Restore CouchMode settings")
         .add_filter("Settings backup", &["json"])
         .blocking_pick_file()
     else {
@@ -1185,12 +1259,12 @@ fn main() {
             native::window::set_taskbar(false);
 
             // Tray icon: reopen the console, or quit completely.
-            let open_i = MenuItem::with_id(app, "open", "Open Console Mode", true, None::<&str>)?;
+            let open_i = MenuItem::with_id(app, "open", "Open CouchMode", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit completely", true, None::<&str>)?;
             let tb_i = MenuItem::with_id(app, "taskbar", "Show taskbar", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_i, &tb_i, &quit_i])?;
             let mut tray = TrayIconBuilder::with_id("main")
-                .tooltip("Console Mode")
+                .tooltip("CouchMode")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, e| match e.id.as_ref() {
@@ -1293,6 +1367,10 @@ fn main() {
             generic_icon,
             pick_folder,
             backup_save,
+            auto_backup,
+            auto_backup_read,
+            setup_options,
+            migrate_old,
             set_taskbar_autohide,
             backup_open,
             pad_battery,
@@ -1302,7 +1380,7 @@ fn main() {
             overlay_hint_done
         ])
         .build(tauri::generate_context!())
-        .expect("error while running Console Mode")
+        .expect("error while running CouchMode")
         .run(|_app, e| {
             // Never leave the taskbar hidden behind us.
             if let tauri::RunEvent::Exit = e {

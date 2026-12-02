@@ -103,12 +103,12 @@ pub enum PadEvent {
 }
 
 /// Apps that may go full screen but should still get the controller pointer.
-const POINTER_APPS: [&str; 26] = [
+const POINTER_APPS: [&str; 28] = [
     "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe",
     "applicationframehost.exe", "wwahost.exe", "msedgewebview2.exe", "vlc.exe", "spotify.exe",
     "discord.exe", "plex.exe", "plex htpc.exe", "kodi.exe", "explorer.exe", "steam.exe",
     "steamwebhelper.exe", "epicgameslauncher.exe", "galaxyclient.exe", "mpc-hc64.exe",
-    "potplayermini64.exe", "console-mode.exe", "netflix.exe", "photos.exe", "stremio.exe",
+    "potplayermini64.exe", "console-mode.exe", "couchmode.exe", "console mode.exe", "netflix.exe", "photos.exe", "stremio.exe",
 ];
 
 type GetStateFn = unsafe extern "system" fn(u32, *mut XINPUT_STATE) -> u32;

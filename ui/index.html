@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Console Mode</title>
+<title>CouchMode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,7 +54,7 @@ html.away *{animation-play-state:paused!important}
 .tiles{position:absolute;left:48px;top:84px;display:flex;gap:12px;align-items:flex-start;transition:transform .22s ease}
 .tile{flex:none;width:84px;height:84px;border-radius:12px;position:relative;transition:width .18s,height .18s}
 .tile.on{width:120px;height:120px;outline:3px solid #fff;outline-offset:3px;box-shadow:0 14px 36px rgba(0,0,0,.6)}
-.tile em{position:absolute;left:6px;bottom:6px;font:600 10px Inter;font-style:normal;background:#3FE08A;color:#05070d;padding:2px 6px;border-radius:8px}
+.tile em{position:absolute;left:6px;bottom:6px;font:600 10px Inter;font-style:normal;background:#FF5C9A;color:#1a0610;padding:2px 6px;border-radius:8px}
 .card{flex:1;height:96px;border-radius:14px;background:rgba(255,255,255,.09);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
 .card small{font-size:12px;color:rgba(255,255,255,.6)}
 .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2)}.bar i{display:block;height:4px;border-radius:2px;background:#fff}
@@ -73,7 +73,7 @@ html.away *{animation-play-state:paused!important}
 #gal{position:absolute;inset:0;z-index:28;display:none}
 .gimg{border-radius:10px;border:2px solid transparent;width:100%}
 .gimg.sf{outline:3px solid #fff!important;outline-offset:3px;box-shadow:none}
-.gimg.cur{border-color:#3FE08A}
+.gimg.cur{border-color:#FF5C9A}
 .tile.add{background:rgba(255,255,255,.08)!important;border:2px dashed rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font:300 34px Inter,sans-serif;color:#fff}
 .tile .tic{position:absolute;inset:18%;width:64%;height:64%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))}
 .qa.on{background:#fff;color:#070b16;border-color:#fff}
@@ -104,11 +104,11 @@ html.away *{animation-play-state:paused!important}
 .caret{display:inline-block;width:2px;height:18px;background:#5B9BFF;vertical-align:middle;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 /* settings */
-.side{width:300px;padding:40px 24px;background:var(--gbg2);backdrop-filter:var(--blur);border-right:1px solid var(--gbrd);box-shadow:inset -1px 0 0 rgba(255,255,255,.05);display:flex;flex-direction:column;gap:4px}
+.side{width:270px;padding:40px 20px;background:var(--gbg2);backdrop-filter:var(--blur);border-right:1px solid var(--gbrd);box-shadow:inset -1px 0 0 rgba(255,255,255,.05);display:flex;flex-direction:column;gap:4px}
 .side a{padding:12px;border-radius:10px;color:rgba(255,255,255,.7);text-decoration:none;font-size:15px}.side a.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
-.mrow{height:72px;border-radius:14px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.06);border:2px solid transparent}
+.mrow{height:86px;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;background:rgba(255,255,255,.06);border:2px solid transparent}
 .mrow.on{background:rgba(91,155,255,.22);border-color:#5B9BFF}
-.mrow b{font:700 26px 'Space Grotesk',sans-serif}.mrow span{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)}
+.mrow b{font:700 22px 'Space Grotesk',sans-serif}.mrow span{font-size:14px;font-weight:600;padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.12)}
 .ico{flex:none;vertical-align:-3px}
 .btn .ico,.crow .ico{opacity:.9}
 .spill{flex:1;height:46px;border-radius:23px;background:#1ed760;color:#05070d;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center}
@@ -120,22 +120,39 @@ html.away *{animation-play-state:paused!important}
 .pwr:hover .pc{background:rgba(255,255,255,.18)}
 #crop{position:absolute;inset:0;z-index:29;display:none}
 .seg{display:flex;flex-wrap:wrap;gap:6px;padding:4px;border-radius:22px;background:rgba(255,255,255,.06);width:max-content;max-width:100%}
-.sb{height:38px;padding:0 16px;border-radius:19px;font-size:14px;font-weight:600;color:#a9b4cc}.sb.on{background:rgba(255,255,255,.22);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.sb{height:46px;padding:0 17px;border-radius:23px;font-size:16px;font-weight:600;color:#c3cbe0}.sb.on{background:#C80256;color:#F4EAE0}.sb.on.sf{box-shadow:inset 0 0 0 3px #C80256}
 .sf:not(.gimg):not(.tile){outline:none!important;background:#fff!important;color:#070b16!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 28px rgba(255,255,255,.18)!important}
 .sf:not(.gimg) small,.sf .muted,.sf [style*="color:#a9b4cc"],.sf [style*="color:#8d99b5"],.sf [style*="color:#c9d2e6"]{color:#4a5468!important}
 .sf .ico{opacity:1}
 .sf[style*="color:#ff8a7a"]{color:#c62f22!important}
 .sf .sw:not(.on){background:#c7cede}
 .gimg.sf,.tile.sf{background-color:transparent!important}
-.sw{width:56px;height:32px;border-radius:16px;background:rgba(255,255,255,.2);position:relative;flex:none}.sw.on{background:#3FE08A}.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}.sw.on i{left:28px}
-.gl{font-size:13px;color:#a9b4cc;margin-bottom:8px}
+.sw{width:56px;height:32px;border-radius:16px;background:rgba(255,255,255,.2);position:relative;flex:none}.sw.on{background:#C80256}.sw i{position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:12px;background:#fff;transition:left .15s}.sw.on i{left:28px}
+.gl{font-size:15px;color:#a9b4cc;margin-bottom:8px}
+.smain{flex:1;padding:44px 56px 0;display:flex;flex-direction:column;gap:26px;overflow-y:auto;scrollbar-width:none}
+.sdesc{margin:10px 0 0;font-size:17px;color:#b4bed4;max-width:820px;line-height:1.5}
+.scol{flex:1;min-width:0;max-width:760px;display:flex;flex-direction:column;gap:14px}
+.saside{width:300px;flex:none;display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:18px 22px;border-radius:18px;background:rgba(255,255,255,.06);text-align:left;color:inherit}
+.srow.col{flex-direction:column;align-items:flex-start}
+.rh{display:flex;gap:16px;align-items:center;min-width:0}.rh>svg{flex:none;opacity:.85}
+.rh b{display:block;font-size:19px;font-weight:600;line-height:1.3}.rh small{display:block;font-size:15px;color:#a9b4cc;line-height:1.4;margin-top:3px}
+.srow.sf .rh small,.srow.sf .sval{color:rgba(7,11,22,.7)}
+.sctl{display:flex;gap:12px;align-items:center;flex:none}.sctl .bar{width:280px;height:8px;border-radius:4px}.sctl .bar i{height:8px;border-radius:4px}
+.sval{width:56px;font-size:17px}
+.sh{margin:22px 0 2px;font-size:22px;font-weight:700;color:#fff;font-family:'Space Grotesk',sans-serif}
+.snote{font-size:16px;line-height:1.6;color:#b4bed4;margin:2px 0 0;max-width:760px}.snote b{color:#fff}
+.sbtns{display:flex;gap:12px;flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.btn.warn{color:#ff9aa8;box-shadow:inset 0 0 0 1.5px rgba(255,120,140,.45)}
+.legend{display:grid;grid-template-columns:1fr;gap:8px;font-size:15px;color:#c9d2e6}.legend span{display:flex;gap:12px;align-items:center}.legend b{min-width:58px;padding:3px 10px;border-radius:8px;background:rgba(244,234,224,.12);color:#F4EAE0;font-size:13px;text-align:center}
 .stat{padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05)}
-.side button{padding:12px;border-radius:10px;color:rgba(255,255,255,.7);font-size:15px;text-align:left}.side button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.side button{padding:13px 14px;border-radius:12px;color:rgba(255,255,255,.72);font-size:18px;text-align:left}.side button.on{background:rgba(255,255,255,.1);color:#fff;font-weight:600}
 /* chrome */
 #bg{position:absolute;inset:0;transition:background .5s}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;mix-blend-mode:screen}
 #opt{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(3,5,12,.32)}
-.fld{width:520px;height:46px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:16px Inter,sans-serif;padding:0 14px;outline:none}.fld:focus,.fld.tgt{border-color:#5B9BFF}
+.fld{width:100%;max-width:560px;height:50px;border-radius:10px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font:16px Inter,sans-serif;padding:0 14px;outline:none}.fld:focus,.fld.tgt{border-color:#FF5C9A}
 #conn{position:absolute;inset:0;z-index:25;display:none}
 .kf{outline:3px solid #fff!important;outline-offset:3px}
 .tile.sel{width:120px;height:120px;outline:2px solid rgba(255,255,255,.5);outline-offset:3px}
@@ -155,7 +172,7 @@ html.away *{animation-play-state:paused!important}
 #help .box{width:640px;padding:28px 32px;border-radius:22px;background:var(--gbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 24px 70px rgba(0,0,0,.4)}
 #help table{width:100%;border-collapse:collapse;font-size:14px}#help td{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.07)}#help td:last-child{text-align:right;color:#a9b4cc}
 #chip{position:fixed;left:12px;bottom:12px;z-index:100;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:18px;background:rgba(20,26,40,.92);border:1px solid rgba(255,255,255,.12);font-size:13px}
-#chip i{width:8px;height:8px;border-radius:4px;background:#ff8a3d}#chip i.ok{background:#3FE08A}
+#chip i{width:8px;height:8px;border-radius:4px;background:#ff8a3d}#chip i.ok{background:#FF5C9A}
 #chip button{height:28px;padding:0 10px;border-radius:14px;background:rgba(255,255,255,.12);font-size:12px;font-weight:600}
 </style>
 </head>
@@ -236,7 +253,7 @@ const APPS=[
 ['2023-01-10','2023-04-02','2022-11-11','2025-06-01','2025-03-30','2021-08-08','2024-02-02','2025-12-12','2024-09-09'].forEach((d,i)=>APPS[i].inst=d);
 let LPC=0;
 const sortBy=(list,m)=>[...list].sort(m==='name'?(a,b)=>a.t.localeCompare(b.t):m==='installed'?(a,b)=>(b.inst||'').localeCompare(a.inst||''):(a,b)=>a.lp-b.lp);
-const DEFPREF={leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true,sounds:true,sfxVol:60,fullApps:true,tbAuto:false};
+const DEFPREF={autoUpd:true,leftStick:'scroll',homeScreen:true,steamArt:true,sgdbKey:'',sortGames:'recent',sortApps:'recent',bright:100,cursor:100,leftMouse:true,particles:true,showHidden:false,spClient:'',power:'balanced',res:'1920×1080',hz:'144',startup:true,pinpad:true,sounds:true,sfxVol:60,fullApps:true,tbAuto:false};
 let PREF={...DEFPREF};
 try{Object.assign(PREF,JSON.parse(localStorage.getItem('cm-pref')||'{}'))}catch(e){}
 const savePref=()=>{try{localStorage.setItem('cm-pref',JSON.stringify(PREF))}catch(e){}};
@@ -279,13 +296,13 @@ function vLogin(){
   <div style="font-size:13px;color:rgba(255,255,255,.7);margin-top:6px">Demo: any 4-digit PIN signs in</div>
  </div>
  <div class="pad" style="${PREF.pinpad?'':'display:none'}">
-  <div style="display:flex;justify-content:space-between;align-items:center"><span class="h" style="font-size:18px;font-weight:700">Controller PIN pad</span><span style="font-size:12px;color:${S.pad?'#3FE08A':'#a9b4cc'}">${S.pad?'● Controller connected':'○ Keyboard: type digits'}</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="h" style="font-size:18px;font-weight:700">Controller PIN pad</span><span style="font-size:12px;color:${S.pad?'#FF5C9A':'#a9b4cc'}">${S.pad?'● Controller connected':'○ Keyboard: type digits'}</span></div>
   <div class="keys">${keys}</div>
   <div style="font-size:12px;line-height:1.5;color:#a9b4cc">Each button types the digit shown in its corner. Change the mapping in Settings.</div>
  </div>
  <div style="position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:13px;color:rgba(255,255,255,.6)">After sign-in, the console home opens full screen.</div></div>`;
 }
-function vWelcome(){return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05070d"><div class="av h" style="width:110px;height:110px;font-size:40px">AK</div><div class="h" style="font-size:34px;font-weight:700">Welcome back, Akash</div><div class="muted">Opening Console Mode…</div></div>`}
+function vWelcome(){return `<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#05070d"><div class="av h" style="width:110px;height:110px;font-size:40px">AK</div><div class="h" style="font-size:34px;font-weight:700">Welcome back, Akash</div><div class="muted">Opening CouchMode…</div></div>`}
 function vGame(){
  const g=S.game,secs=Math.floor((Date.now()-S.gameStart)/1000);
  return `<div style="position:absolute;inset:0;background:${grad(g)}"></div><div style="position:absolute;inset:0;background:radial-gradient(60% 60% at 50% 45%,transparent,rgba(0,0,0,.55))"></div>
@@ -293,22 +310,25 @@ function vGame(){
  <div style="margin-top:10px;color:rgba(255,255,255,.8)">${g.app?'Pretend app open, full screen':'Pretend game running'} · <span id="gt">${mmss(secs)}</span></div></div>
  <div class="hint" style="position:absolute;left:0;right:0;bottom:28px;justify-content:center;color:#fff"><span><b>Guide</b>or <b>View+Menu</b>or <b>G</b>open the quick menu</span></div>`;
 }
-const SECS=[['Home & appearance','appearance','Choose which games and apps show first on Home and in the Library, and how Home looks.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['TV & power','power','Screen, display mode and power for the PC this launcher runs on.'],['Controller','controller','How the controller moves the mouse pointer outside the console.'],['Sounds','sounds','The sounds you hear while moving around, choosing and going back.'],['Sign-in & PIN pad','signin','Which controller button types which digit on the sign-in screen. Select a digit, then press a button. The sign-in plug-in that uses this comes in a later version.'],['Music','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['Artwork','artwork','Covers, backgrounds and title logos from the internet for your games and apps.'],['Startup','startup','How Console Mode starts with Windows, and how to leave it. Close to tray keeps the controller mouse working; find Console Mode again in the hidden icons by the clock.'],['Updates','updates','Get the newest build of Console Mode from GitHub without leaving the couch.']];
+const SECS=[['Home & Library','library','Which games and apps show first, how Home looks, and the covers, backgrounds and logos for your games.'],['Connections','conn','Wi-Fi and Bluetooth for this PC. The same lists open from the Wi-Fi button on Home.'],['TV & Power','power','Screen, display mode and power for the PC this launcher runs on.'],['Controller','controller','How the controller moves the pointer outside CouchMode, and how it types your PIN on the Windows sign-in screen.'],['Sound','sounds','The sounds you hear while moving around, choosing and going back.'],['Apps & Desktop','apps','How other apps open from CouchMode, and how CouchMode sits alongside them.'],['Spotify Connect','music','Connect Spotify to see what’s playing next in the quick menu. Playback controls already work with any music app.'],['System','system','Starting with Windows, closing CouchMode, and backing up your settings.'],['Updates','updates','Get the newest build of CouchMode from GitHub without leaving the couch.']];
 const SORT=[['recent','Recently played'],['name','Name A–Z'],['installed','Recently installed']];
+const BK_NOTE=`<p class="snote">One file with your settings, PIN buttons, favourites, names, artwork choices, web apps and hidden items. Use it to move to another PC or a fresh install. Your Spotify sign-in isn’t included.</p>`;
+function sndNote(){return `<p class="snote">${SPACK?'Playing your sounds from <b>'+esc(SPACK.folder)+'</b> ('+Object.keys(SPACK.files).length+' of '+Object.keys(SND_MAP).length+' spots). Anything missing uses the built-in sound.':'Playing CouchMode’s built-in sounds. Pick a folder of your own numbered sound files to use those instead; they stay on this PC.'}</p>`}
+function updHtml(){const u=S.upd||{};const pct=u.pct!=null?Math.round(u.pct):null;
+  return `<div class="snote">This is <b style="color:#fff">build ${S.build||'?'}</b>.<br>${u.busy?esc(u.busy)+(pct!=null?' '+pct+'%':''):u.err?'<span style="color:#ff9a8a">'+esc(u.err)+'</span>':u.latest?(u.newer?'<b style="color:#FF5C9A">Build '+u.latest.build+' is available</b> ('+Math.round(u.latest.size/1048576)+' MB). Installing closes CouchMode for a few seconds and opens it again.':'You have the newest version.'):'Press Check for updates.'}${pct!=null?`<div class="bar" style="margin-top:10px;width:360px"><i style="width:${pct}%"></i></div>`:''}</div>`}
 function groups(){
  const s=SECS[S.set.sec][1];
- if(s==='appearance')return[{t:'seg',k:'sortGames',label:'Games order · Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order · Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles in the background'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'fullApps',label:'Open apps full screen (no title bar or taskbar)'},{t:'tog',k:'tbAuto',label:'Auto-hide the taskbar so apps fill the whole screen (experimental)'},{t:'btn',opts:[['unhide','Bring back removed apps and games']]}];
- if(s==='sounds')return[{t:'tog',k:'sounds',label:'Menu sounds'},{t:'slider',k:'sfxVol',label:'Sound volume',min:10,max:100,step:10,unit:'%'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]}];
- if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi'},{t:'tog',k:'radioBt',label:'Bluetooth'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
- if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]}];
- if(s==='artwork')return[{t:'tog',k:'steamArt',label:'Use official Steam store artwork for games'},{t:'btn',opts:[['artall','Refresh artwork for every game'],['artclear','Clear downloaded artwork']]},{t:'field',k:'sgdbKey',label:'Advanced · SteamGridDB API key (optional)'}];
- if(s==='music')return[{t:'field',k:'spClient',label:'Spotify Client ID'},{t:'btn',opts:[['spconnect',spConnected()?'Reconnect Spotify':'Connect Spotify'],...(spConnected()?[['spdisconnect','Disconnect']]:[])]}];
- if(s==='signin')return[{t:'map',keys:['1','2','3','4']},{t:'map',keys:['5','6','7','8']},{t:'map',keys:['9','0','del','enter']},{t:'btn',opts:[['reset','Reset to default'],...(NATIVE?[]:[['signout','Sign out to test']])]}];
- if(s==='power')return[{t:'slider',k:'bright',label:'Screen brightness',min:10,max:100,step:10,unit:'%'},{t:'seg',k:'power',label:'Power mode',opts:[['saver','Power saver'],['balanced','Balanced'],['perf','Performance']]},{t:'seg',k:'res',label:'Resolution',opts:resOpts()},{t:'seg',k:'hz',label:'Refresh rate',opts:hzOpts()}];
- if(s==='updates')return[{t:'btn',opts:[['updcheck','Check for updates'],...(S.upd&&S.upd.newer&&!S.upd.busy?[['updinstall','Install build '+S.upd.latest.build]]:[])]}];
- return[{t:'tog',k:'startup',label:'Open Console Mode when Windows starts'},{t:'tog',k:'homeScreen',label:'Home screen mode: no taskbar button, stays behind your apps'},{t:'tog',k:'pinpad',label:'Controller PIN pad on the Windows sign-in screen'},{t:'btn',opts:[['backup','Back up settings…'],['restore','Restore settings…']]},{t:'btn',opts:[['tray','Close to tray'],['exit','Quit completely']]}];
+ if(s==='library')return[{t:'seg',k:'sortGames',label:'Games order',sub:'Home row and Library',opts:SORT},{t:'seg',k:'sortApps',label:'Apps order',sub:'Apps tab',opts:SORT},{t:'tog',k:'particles',label:'Moving particles',sub:'Soft floating lights behind Home'},{t:'btn',opts:[['unhide','Bring back removed apps and games']]},{t:'head',label:'Artwork'},{t:'tog',k:'steamArt',label:'Steam store artwork',sub:'Official covers, backgrounds and logos, even for games from other stores'},{t:'btn',opts:[['artall','Refresh all artwork'],['artclear','Clear downloaded artwork']]},{t:'field',k:'sgdbKey',label:'SteamGridDB API key',sub:'Advanced and optional: adds community artwork for games that aren’t on Steam. Free at steamgriddb.com › Preferences › API.'}];
+ if(s==='sounds')return[{t:'slider',k:'sfxVol',label:'Volume',sub:'Only the menu sounds, not your games or music',min:10,max:100,step:10,unit:'%'},{t:'tog',k:'sounds',label:'Menu sounds',sub:'Sounds for moving, choosing and going back'},{t:'btn',opts:[['sndfolder','Use my own sound folder…'],...(SPACK?[['sndbuiltin','Use built-in sounds']]:[])]},{t:'note',html:sndNote()}];
+ if(s==='conn')return[{t:'tog',k:'radioWifi',label:'Wi-Fi',sub:'Turn this PC’s Wi-Fi on or off'},{t:'tog',k:'radioBt',label:'Bluetooth',sub:'Turn Bluetooth on or off'},{t:'btn',opts:[['connwifi','Wi-Fi networks…'],['connbt','Bluetooth devices…']]}];
+ if(s==='controller')return[{t:'slider',k:'cursor',label:'Pointer speed',sub:'How fast the right stick moves the pointer',min:25,max:300,step:25,unit:'%'},{t:'seg',k:'leftStick',label:'Left stick on the desktop',sub:'What the left stick does outside CouchMode',opts:[['scroll','Scrolls'],['pointer','Moves the pointer']]},{t:'head',label:'Sign-in PIN Pad'},{t:'tog',k:'pinpad',label:'Controller PIN pad',sub:'Type your Windows PIN with the controller on the sign-in screen'},{t:'map',keys:['1','2','3','4']},{t:'map',keys:['5','6','7','8']},{t:'map',keys:['9','0','del','enter']},{t:'btn',opts:[['reset','Reset PIN buttons'],...(NATIVE?[]:[['signout','Sign out to test']])]}];
+ if(s==='apps')return[{t:'tog',k:'fullApps',label:'Open apps full screen',sub:'No title bar or taskbar'},{t:'tog',k:'tbAuto',label:'Auto-hide the taskbar',sub:'Experimental: lets apps fill the whole screen'},{t:'tog',k:'homeScreen',label:'Home screen mode',sub:'No taskbar button; CouchMode stays behind your apps'}];
+ if(s==='music')return[{t:'note',html:spSetupHtml()},{t:'field',k:'spClient',label:'Spotify Client ID',sub:'From your app’s settings page on the Spotify dashboard'},{t:'btn',opts:[['spconnect',spConnected()?'Reconnect Spotify':'Connect Spotify'],...(spConnected()?[['spdisconnect','Disconnect']]:[])]}];
+ if(s==='power')return[{t:'slider',k:'bright',label:'Screen brightness',sub:'Works on laptops and some monitors',min:10,max:100,step:10,unit:'%'},{t:'seg',k:'power',label:'Power mode',sub:'Quieter and cooler, or faster',opts:[['saver','Power saver'],['balanced','Balanced'],['perf','Performance']]},{t:'seg',k:'res',label:'Resolution',sub:'For the screen CouchMode is on',opts:resOpts()},{t:'seg',k:'hz',label:'Refresh rate',sub:'Higher is smoother if your TV supports it',opts:hzOpts()}];
+ if(s==='updates')return[{t:'tog',k:'autoUpd',label:'Check automatically',sub:'Look for a new build when CouchMode starts and let you know'},{t:'btn',opts:[['updcheck','Check now'],...(S.upd&&S.upd.newer&&!S.upd.busy?[['updinstall','Install build '+S.upd.latest.build]]:[])]},{t:'note',html:updHtml()}];
+ return[{t:'tog',k:'startup',label:'Start with Windows',sub:'Open CouchMode as soon as you sign in'},{t:'btn',opts:[['tray','Close to tray'],['exit','Quit completely']]},{t:'head',label:'Backup'},{t:'btn',opts:[['backup','Back up settings…'],['restore','Restore settings…']]},{t:'note',html:BK_NOTE}];
 }
-const gCount=g=>g.t==='seg'||g.t==='btn'?g.opts.length:g.t==='map'?g.keys.length:1;
+const gCount=g=>g.t==='head'||g.t==='note'?0:g.t==='seg'||g.t==='btn'?g.opts.length:g.t==='map'?g.keys.length:1;
 const pinName=k=>k==='del'?'Delete':k==='enter'?'Enter':k;
 const ST={cpu:[],gpu:[],ram:[],temp:[]};
 for(let i=0;i<40;i++){ST.cpu.push(25);ST.gpu.push(20);ST.ram.push(48);ST.temp.push(52)}
@@ -322,39 +342,45 @@ function spark(a,max,col){const pts=a.map((v,i)=>`${(i/(a.length-1)*280).toFixed
 function vSettings(){
  const st=S.set,sec=SECS[st.sec],gs=groups();
  const f=(gi,oi)=>!st.side&&st.g===gi&&st.o===oi?'sf':'';
- const side=SECS.map((s,i)=>`<button class="${i===st.sec?'on':''} ${st.side&&i===st.sec?'sf':''}" data-act="sec:${i}" style="display:flex;gap:12px;align-items:center">${ic(SECIC[s[1]],19)}${s[0]}</button>`).join('');
+ const side=SECS.map((s,i)=>`<button class="${i===st.sec?'on':''} ${st.side&&i===st.sec?'sf':''}" data-act="sec:${i}" style="display:flex;gap:14px;align-items:center">${ic(SECIC[s[1]],21)}${s[0]}</button>`).join('');
+ const hd=g=>`<span class="rh">${ic(KIC[g.k]||'info',22)}<span><b>${g.label}</b>${g.sub?`<small>${g.sub}</small>`:''}</span></span>`;
  const body=gs.map((g,gi)=>{
-  if(g.t==='seg')return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic(KIC[g.k],16)}${g.label}</div><div class="seg">${g.opts.map((o,oi)=>`<button class="sb ${PREF[g.k]===o[0]?'on':''} ${f(gi,oi)}" data-act="sg:${gi}:${oi}">${o[1]}</button>`).join('')}</div></div>`;
-  if(g.t==='slider'){const v=PREF[g.k]??g.min;return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic(KIC[g.k],16)}${g.label}</div><div class="${f(gi,0)}" style="display:flex;gap:12px;align-items:center;padding:6px;border-radius:24px;width:max-content"><button class="ic" aria-label="Less" data-act="sl:${gi}:-1">−</button><div class="bar" style="width:260px;height:8px"><i style="width:${(v-g.min)/(g.max-g.min)*100}%;height:8px"></i></div><button class="ic" aria-label="More" data-act="sl:${gi}:1">+</button><span style="width:52px">${v}${g.unit}</span></div></div>`}
-  if(g.t==='field')return `<div><label class="gl" for="fld-${g.k}" style="display:flex;gap:8px;align-items:center">${ic(KIC[g.k],16)}${g.label}</label><input inputmode="none" id="fld-${g.k}" class="fld ${f(gi,0)}" data-save="${g.k}" data-act="fld:${gi}" autocomplete="off" spellcheck="false" value="${esc(PREF[g.k]||'')}" placeholder="Paste or type it here"></div>`;
-  if(g.t==='tog')return `<button class="${f(gi,0)}" data-act="sg:${gi}:0" style="display:flex;gap:16px;align-items:center;justify-content:space-between;width:560px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06);text-align:left"><span style="font-size:15px;display:inline-flex;gap:12px;align-items:center">${ic(KIC[g.k],19)}${g.label}</span><span class="sw ${PREF[g.k]?'on':''}"><i></i></span></button>`;
-  if(g.t==='map')return `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">${g.keys.map((k,oi)=>`<button class="mrow ${f(gi,oi)}" data-act="sg:${gi}:${oi}"><b>${pinName(k)}</b><span>${st.listen===k?'Press a button…':MAP[k]}</span></button>`).join('')}</div>`;
-  return `<div style="display:flex;gap:12px">${g.opts.map((o,oi)=>`<button class="btn ${o[0]==='exit'?'pri':''} ${f(gi,oi)}" data-act="sg:${gi}:${oi}" style="display:inline-flex;gap:8px;align-items:center">${ic(BIC[o[0]],17)}${o[1]}</button>`).join('')}</div>`;
+  if(g.t==='note')return g.html;
+  if(g.t==='head')return `<h2 class="sh">${g.label}</h2>`;
+  if(g.t==='seg')return `<div class="srow col">${hd(g)}<div class="seg">${g.opts.map((o,oi)=>`<button class="sb ${PREF[g.k]===o[0]?'on':''} ${f(gi,oi)}" data-act="sg:${gi}:${oi}">${o[1]}</button>`).join('')}</div></div>`;
+  if(g.t==='slider'){const v=PREF[g.k]??g.min;return `<div class="srow col ${f(gi,0)}">${hd(g)}<span class="sctl"><button class="ic" aria-label="Less" data-act="sl:${gi}:-1">−</button><span class="bar"><i style="width:${(v-g.min)/(g.max-g.min)*100}%"></i></span><button class="ic" aria-label="More" data-act="sl:${gi}:1">+</button><b class="sval">${v}${g.unit}</b></span></div>`}
+  if(g.t==='field')return `<div class="srow col">${hd(g)}<input inputmode="none" id="fld-${g.k}" aria-label="${g.label}" class="fld ${f(gi,0)}" data-save="${g.k}" data-act="fld:${gi}" autocomplete="off" spellcheck="false" value="${esc(PREF[g.k]||'')}" placeholder="Paste or type it here"></div>`;
+  if(g.t==='tog')return `<button class="srow ${f(gi,0)}" data-act="sg:${gi}:0" role="switch" aria-checked="${!!PREF[g.k]}">${hd(g)}<span class="sw ${PREF[g.k]?'on':''}"><i></i></span></button>`;
+  if(g.t==='map')return `<div class="pgrid">${g.keys.map((k,oi)=>`<button class="mrow ${f(gi,oi)}" data-act="sg:${gi}:${oi}"><b>${pinName(k)}</b><span>${st.listen===k?'Press a button…':MAP[k]}</span></button>`).join('')}</div>`;
+  return `<div class="sbtns">${g.opts.map((o,oi)=>`<button class="btn ${DANGER.includes(o[0])?'warn':''} ${f(gi,oi)}" data-act="sg:${gi}:${oi}" style="display:inline-flex;gap:10px;align-items:center">${ic(BIC[o[0]],19)}${o[1]}</button>`).join('')}</div>`;
  }).join('');
- let extra='';
- if(sec[1]==='music')extra=spSetupHtml();
- if(sec[1]==='power')extra=pcBatHtml();
- if(sec[1]==='startup')extra=`<p class="muted" style="font-size:14px;line-height:1.6;max-width:640px;margin:0">A backup keeps your settings, PIN pad buttons, favourites, names, artwork choices, web apps and hidden items in one file, so you can move them to another PC or a fresh install. Your Spotify sign-in isn’t included.</p>`;
- if(sec[1]==='controller')extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:680px">Inside Console Mode everything is driven with the D-pad, sticks and buttons, like a console.<br>Outside it: right stick moves the pointer (hold <b>LT</b> for fine control), the left stick scrolls, <b>A</b> clicks (hold to drag), <b>B</b> right-clicks, <b>LB/RB</b> go back and forward, <b>Y</b> opens the keyboard, <b>View</b> returns here, <b>Guide</b> (or View + Menu) opens the quick menu. In full-screen games the pointer stays off.</div>`;
- if(sec[1]==='sounds')extra=`<p class="muted" style="font-size:14px;line-height:1.6;max-width:640px;margin:0">${SPACK?'Playing your sounds from <b style="color:#fff">'+esc(SPACK.folder)+'</b> ('+Object.keys(SPACK.files).length+' of '+Object.keys(SND_MAP).length+' spots). Anything missing uses the built-in sound.':'Playing Console Mode’s built-in sounds. Pick a folder of your own numbered sound files to use those instead; they stay on this PC.'}</p>`;
- if(sec[1]==='updates'){const u=S.upd||{};const pct=u.pct!=null?Math.round(u.pct):null;
-  extra=`<div style="font-size:14px;line-height:1.7;color:#c9d2e6;max-width:640px">This is <b style="color:#fff">build ${S.build||'?'}</b>.<br>${u.busy?esc(u.busy)+(pct!=null?' '+pct+'%':''):u.err?'<span style="color:#ff9a8a">'+esc(u.err)+'</span>':u.latest?(u.newer?'<b style="color:#3FE08A">Build '+u.latest.build+' is available</b> ('+Math.round(u.latest.size/1048576)+' MB). Installing closes Console Mode for a few seconds and opens it again.':'You have the newest version.'):'Press Check for updates.'}${pct!=null?`<div class="bar" style="margin-top:10px;width:360px"><i style="width:${pct}%"></i></div>`:''}</div>`}
- if(sec[1]==='artwork')extra=`<div style="font-size:14px;line-height:1.6;color:#c9d2e6;max-width:640px">Artwork works without any setup: games get their official cover, background and logo from the Steam store, even when you bought them on Epic, GOG or elsewhere, and Epic games can also use Epic’s own images. Change any single game from its <b>···</b> menu › Change artwork.<br><b style="color:#fff">Advanced:</b> a free SteamGridDB key (<b>steamgriddb.com › Preferences › API</b>) adds community artwork for games that aren’t on Steam, and for apps. You can leave it empty.</div>`;
- if(sec[1]==='appearance'){const pv=sortBy(GAMES.filter(g=>!g.tags.includes('ni')),PREF.sortGames).slice(0,6),pa=sortBy(APPS,PREF.sortApps).slice(0,6);
-  extra=`<div style="display:flex;gap:28px;margin-top:6px">${[['Home row preview · games',pv],['Apps preview',pa]].map(([l,list])=>`<div><div class="gl">${l}</div><div style="display:flex;gap:8px">${list.map(g=>`<div title="${esc(g.t)}" style="width:64px;height:64px;border-radius:10px;background:${grad(g)};padding:5px;font:600 9px Inter;line-height:1.1;overflow:hidden">${esc(g.t)}</div>`).join('')}</div></div>`).join('')}</div>`}
- const stats=sec[1]==='power'?`<aside style="width:320px;flex:none;display:flex;flex-direction:column;gap:10px"><div class="gl" style="margin:0">PC stats · live</div>
-  ${statRows().map(m=>`<div class="stat"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">${m[0]}</span><b>${m[1][m[1].length-1]}${m[3]}</b></div>${spark(m[1],m[2],m[4])}</div>`).join('')}
-  <div style="font-size:11px;color:#6d7891">${NATIVE?(S.memText||''):'Simulated here. The real app reads Windows performance counters.'}</div></aside>`:'';
- const conf=st.confirm?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5"><div style="width:460px;padding:28px;border-radius:24px;background:var(--gbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 24px 70px rgba(0,0,0,.4)"><h2 class="h" style="margin:0 0 8px;font-size:22px">Exit Console Mode?</h2><p class="muted" style="margin:0 0 20px;font-size:14px">You'll be back on the normal Windows desktop. Open it again from the Start menu or the tray icon.</p><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn ${st.cf===1?'sf':''}" data-act="cf:1">Cancel</button><button class="btn pri ${st.cf===0?'sf':''}" data-act="cf:0">Exit launcher</button></div></div></div>`:'';
- return `<div style="position:absolute;inset:0;display:flex"><nav class="side" aria-label="Settings sections"><div class="h" style="font-size:26px;font-weight:700;margin:0 12px 20px">Settings</div>${side}
+ const aside=sec[1]==='power'?`<aside class="saside"><div class="sh" style="margin:0">PC stats</div>
+  ${statRows().map(m=>`<div class="stat"><div style="display:flex;justify-content:space-between;font-size:16px"><span class="muted">${m[0]}</span><b>${m[1][m[1].length-1]}${m[3]}</b></div>${spark(m[1],m[2],m[4])}</div>`).join('')}
+  <div style="font-size:14px;color:#8d98b0">${NATIVE?(S.memText||''):'Simulated here. The real app reads Windows performance counters.'}</div>${pcBatHtml()}</aside>`:'';
+ const side2=sec[1]==='library'?libAside():sec[1]==='controller'?padAside():sec[1]==='conn'?connAside():sec[1]==='updates'?newsAside():'';
+ const conf=st.confirm?`<div style="position:absolute;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:5"><div style="width:460px;padding:28px;border-radius:24px;background:var(--gbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 24px 70px rgba(0,0,0,.4)"><h2 class="h" style="margin:0 0 8px;font-size:22px">Quit CouchMode?</h2><p class="muted" style="margin:0 0 20px;font-size:14px">You'll be back on the normal Windows desktop. Open it again from the Start menu or the tray icon.</p><div style="display:flex;gap:12px;justify-content:flex-end"><button class="btn ${st.cf===1?'sf':''}" data-act="cf:1">Cancel</button><button class="btn pri ${st.cf===0?'sf':''}" data-act="cf:0">Exit launcher</button></div></div></div>`:'';
+ return `<div style="position:absolute;inset:0;display:flex"><nav class="side" aria-label="Settings sections"><div class="h" style="font-size:30px;font-weight:700;margin:0 12px 24px">Settings</div>${side}
  <button data-act="go:${S.from==='settings'?'home':S.from}" style="margin-top:auto">← Back</button></nav>
- <main style="flex:1;padding:40px 48px;display:flex;flex-direction:column;gap:20px"><div><h1 class="h" style="margin:0;font-size:28px">${sec[0]}</h1><p class="muted" style="margin:8px 0 0;font-size:14px">${sec[2]}</p></div>
- <div style="display:flex;gap:32px;flex:1"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">${body}${extra}</div>${stats}</div>
- <div class="hint"><span><b>↑↓</b>Move</span><span><b>←→</b>Choose / adjust</span><span><b>A</b>Select</span><span><b>B</b>${st.side?'Leave settings':'Back to sections'}</span></div></main>${conf}</div>`;
-}
+ <main id="setmain" class="smain"><div><h1 class="h" style="margin:0;font-size:34px">${sec[0]}</h1><p class="sdesc">${sec[2]}</p></div>
+ <div style="display:flex;gap:28px;align-items:flex-start"><div class="scol">${body}</div>${aside||side2}</div>
+ <div style="height:60px;flex:none"></div></main>${conf}</div>`}
+const DANGER=['exit','artclear'];
+const PAD_SVG=`<svg viewBox="0 0 300 250" width="290" height="242" aria-hidden="true"> <g fill="none" stroke="#A9BFFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"> <path d="M76 70V38a16 16 0 0 1 32 0v32" fill="rgba(169,191,255,.14)"/> <path d="M192 70V38a16 16 0 0 1 32 0v32" fill="rgba(169,191,255,.14)"/> <path d="M56 88c6-14 22-22 56-20l4 12c-26 0-42 4-52 14z" fill="rgba(169,191,255,.22)"/> <path d="M244 88c-6-14-22-22-56-20l-4 12c26 0 42 4 52 14z" fill="rgba(169,191,255,.22)"/> <path d="M64 88c22-8 52-10 86-10s64 2 86 10c22 8 34 28 40 58l12 58c4 22-8 36-26 36-14 0-24-10-34-26l-14-22c-8-12-18-16-32-16h-64c-14 0-24 4-32 16l-14 22c-10 16-20 26-34 26-18 0-30-14-26-36l12-58c6-30 18-50 40-58z" fill="#151b38"/> <circle cx="82" cy="112" r="8.5"/><circle cx="67" cy="127" r="8.5"/><circle cx="97" cy="127" r="8.5"/><circle cx="82" cy="142" r="8.5"/> <circle cx="218" cy="112" r="8.5"/><circle cx="203" cy="127" r="8.5"/><circle cx="233" cy="127" r="8.5"/><circle cx="218" cy="142" r="8.5" fill="#C80256" stroke="#FF5C9A"/> <circle cx="130" cy="124" r="6"/><circle cx="170" cy="124" r="6"/> <circle cx="150" cy="104" r="8" stroke="#FF5C9A" fill="rgba(255,92,154,.18)"/> <circle cx="118" cy="153" r="16" fill="rgba(169,191,255,.1)"/><circle cx="118" cy="153" r="10"/> <circle cx="182" cy="153" r="16" fill="rgba(169,191,255,.1)"/><circle cx="182" cy="153" r="10"/> </g> <g fill="#A9BFFF"><path d="M82 108l-3.5 5h7z"/><path d="M82 146l-3.5-5h7z"/><path d="M63 127l5-3.5v7z"/><path d="M101 127l-5-3.5v7z"/></g> <g font-family="Inter,Arial,sans-serif" font-weight="800" text-anchor="middle" fill="#F4EAE0"> <text x="92" y="52" font-size="11">LT</text><text x="208" y="52" font-size="11">RT</text> <text x="84" y="84" font-size="8" transform="rotate(-8 84 84)">LB</text><text x="216" y="84" font-size="8" transform="rotate(8 216 84)">RB</text> <text x="118" y="157" font-size="10">LS</text><text x="182" y="157" font-size="10">RS</text> <text x="218" y="115.5" font-size="9">Y</text><text x="203" y="130.5" font-size="9">X</text><text x="233" y="130.5" font-size="9">B</text><text x="218" y="145.5" font-size="9">A</text> </g> </svg>`;
+function libAside(){const pv=sortBy(GAMES.filter(g=>!g.tags.includes('ni')&&visible(g)),PREF.sortGames).slice(0,6);
+ return `<aside class="saside"><div class="sh" style="margin:0">Home preview</div><p class="snote" style="margin:0">Your first games, in the order you picked.</p><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${pv.map(g=>`<div title="${esc(g.t)}" style="aspect-ratio:3/4;border-radius:12px;background:${grad(g)};background-size:cover;background-position:center;padding:8px;font:700 12px Inter;line-height:1.15;display:flex;align-items:flex-end;overflow:hidden;box-shadow:inset 0 -40px 30px -20px rgba(0,0,0,.6)">${esc(g.t)}</div>`).join('')||'<p class="snote">No games yet.</p>'}</div></aside>`}
+function padAside(){const L=[['Guide','Quick menu, also mid-game'],['RS','Move the pointer'],['LT','Slow, precise pointer'],['LS','Scroll · click to mute'],['A','Click · hold to drag'],['B','Right-click'],['X','Play / pause'],['Y','Keyboard'],['LB RB','Back and forward'],['D-pad','Volume ↕ · seek ↔'],['Menu','Full screen'],['View','Back to CouchMode']];
+ return `<aside class="saside"><div class="sh" style="margin:0">On the desktop</div>${PAD_SVG}
+ <div class="legend">${L.map(([k,v])=>`<span><b${k==='Guide'?' style="background:#C80256"':''}>${k}</b>${v}</span>`).join('')}</div>
+ <p class="snote" style="margin:0">In full-screen games the pointer stays off.</p></aside>`}
+function connAside(){const c=S.connInfo||{};const w=c.wifi,bt=c.bt||[];
+ return `<aside class="saside"><div class="sh" style="margin:0">Right now</div>
+ <div class="srow" style="cursor:default">${'<span class="rh">'+ic('wifi',22)+'<span><b>'+(w?esc(w.ssid):PREF.radioWifi?'Not connected':'Wi-Fi is off')+'</b><small>'+(w?'Connected · signal '+w.signal+'%':'Choose a network from Wi-Fi networks')+'</small></span></span>'}</div>
+ <div class="srow" style="cursor:default">${'<span class="rh">'+ic('bt',22)+'<span><b>'+(bt.length?bt.length+' device'+(bt.length>1?'s':'')+' connected':PREF.radioBt?'No devices connected':'Bluetooth is off')+'</b><small>'+(bt.length?bt.map(d=>esc(d.name)).join(', '):'Pair headphones or a controller from Bluetooth devices')+'</small></span></span>'}</div></aside>`}
+function newsAside(){const u=S.upd||{},n=u.latest&&u.latest.notes;
+ return `<aside class="saside"><div class="sh" style="margin:0">What’s new</div><p class="snote" style="margin:0">${n?esc(n).slice(0,700).replace(/\n+/g,'<br>'):u.latest?'No notes for this build.':'Check for updates to see what’s in the newest build.'}</p></aside>`}
 function vClosed(){return `<div style="position:absolute;inset:0;background:linear-gradient(135deg,#1c3557 0%,#0f1a2c 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center">
- <div class="h" style="font-size:30px;font-weight:700">Console Mode is closed</div><p class="muted" style="margin:0;max-width:460px">In the real app you'd now be on the normal Windows desktop. Pressing Guide wouldn't open the launcher until you start it again.</p>
- <button class="btn pri" data-act="relaunch">Start Console Mode</button><span class="hint"><span><b>A</b>Start again</span></span></div>`}
+ <div class="h" style="font-size:30px;font-weight:700">CouchMode is closed</div><p class="muted" style="margin:0;max-width:460px">In the real app you'd now be on the normal Windows desktop. Pressing Guide wouldn't open the launcher until you start it again.</p>
+ <button class="btn pri" data-act="relaunch">Start CouchMode</button><span class="hint"><span><b>A</b>Start again</span></span></div>`}
 function applyBright(){if(NATIVE){nBright();return}stage.style.filter=PREF.bright<100?`brightness(${(0.35+PREF.bright*0.0065).toFixed(3)})`:''}
 function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
  const g=groups()[gi],st=S.set;if(!g)return;st.side=false;st.g=gi;st.o=oi;
@@ -379,7 +405,7 @@ function sgAct(gi,oi){if(NATIVE&&nSgAct(gi,oi))return;
   if(a==='sndbuiltin'){useBuiltinSounds();return}
   if(a==='connwifi'||a==='connbt'){openConn(a==='connwifi'?'wifi':'bt');return}
   if(a==='updinstall'){updInstall();return}
-  if(a==='artall')artAll();if(a==='artclear')artClear();
+  if(a==='artall')artAll();if(a==='artclear'){openSheet({title:'Clear downloaded artwork?',sub:'Every cover, background and logo is downloaded again the next time you open Home. Your own crops and picks are kept.',items:[{label:'Clear artwork',danger:true,fn:()=>artClear()},{label:'Cancel'}]});return}
   if(a==='unhide'){for(const k in HIDDEN)delete HIDDEN[k];keep('cm-hidden',HIDDEN);toast('Removed apps and games are back')}
   if(a==='spconnect'){const el=document.getElementById('fld-spClient');if(el){PREF.spClient=el.value.trim();savePref()}spConnect()}
   if(a==='spdisconnect'){SPT={};keep('cm-spotify',SPT);S.queue=[];toast('Spotify disconnected')}}
@@ -391,7 +417,9 @@ function render(){S.heroBg=null;
  const sc=$('#scr');
  $('#desk').style.display=S.screen==='desktop'?'block':'none';
  sc.style.display=S.screen==='desktop'?'none':'block';
+ const keep=$('#setmain')?$('#setmain').scrollTop:0;
  if(fn)sc.innerHTML=fn();
+ const sm=$('#setmain');if(sm){sm.scrollTop=keep;const f=sm.querySelector('.sf');if(f){const r=f.getBoundingClientRect(),R=sm.getBoundingClientRect(),sc2=(R.height/sm.offsetHeight)||1;if(r.bottom>R.bottom-40)sm.scrollTop+=(r.bottom-R.bottom+60)/sc2;else if(r.top<R.top+40)sm.scrollTop-=(R.top-r.top+60)/sc2}else if(S.set&&S.set.side)sm.scrollTop=0}
  const el=S.screen==='desktop'?$('#desk'):sc;
  if(S.last!==S.screen){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');S.last=S.screen}
  renderHint();renderQM();renderOSK();renderSheet();renderConn();renderGal();renderCrop();paintBg();hover();
@@ -504,8 +532,7 @@ const SCREEN={
    if(b==='Up'||b==='Down'){st.g=0;st.o=0}
    render();return}
   const gs=groups(),g=gs[st.g];
-  if(b==='Up'&&st.g>0){st.g--;st.o=Math.min(st.o,gCount(gs[st.g])-1)}
-  else if(b==='Down'&&st.g<gs.length-1){st.g++;st.o=Math.min(st.o,gCount(gs[st.g])-1)}
+  if(b==='Up'||b==='Down'){const d=b==='Up'?-1:1;let n=st.g+d;while(n>=0&&n<gs.length&&!gCount(gs[n]))n+=d;if(n>=0&&n<gs.length){st.g=n;st.o=Math.min(st.o,gCount(gs[n])-1)}}
   else if(b==='Left'){if(g.t==='slider'){slide(st.g,-1);return}if(st.o>0)st.o--;else st.side=true}
   else if(b==='Right'){if(g.t==='slider'){slide(st.g,1);return}st.o=Math.min(gCount(g)-1,st.o+1)}
   else if(b==='A'){sgAct(st.g,st.o);return}
@@ -832,7 +859,7 @@ function nSgAct(gi,oi){
  return false;
 }
 let bT;function nBright(){clearTimeout(bT);bT=setTimeout(async()=>{if(!(await invoke('set_brightness',{value:PREF.bright})))toast('This screen doesn’t let Windows change its brightness')},300)}
-function statRows(){if(!NATIVE)return[['CPU',ST.cpu,100,'%','#5B9BFF'],['GPU',ST.gpu,100,'%','#3FE08A'],['Memory',ST.ram,100,'%','#C79BFF'],['CPU temperature',ST.temp,100,' °C','#FF8A3D']];return[['CPU',ST.cpu,100,'%','#5B9BFF'],['GPU',ST.gpu,100,S.gpuNA?'% (n/a)':'%','#3FE08A'],['Memory',ST.ram,100,'%','#C79BFF']]}
+function statRows(){if(!NATIVE)return[['CPU',ST.cpu,100,'%','#5B9BFF'],['GPU',ST.gpu,100,'%','#FF5C9A'],['Memory',ST.ram,100,'%','#C79BFF'],['CPU temperature',ST.temp,100,' °C','#FF8A3D']];return[['CPU',ST.cpu,100,'%','#5B9BFF'],['GPU',ST.gpu,100,S.gpuNA?'% (n/a)':'%','#FF5C9A'],['Memory',ST.ram,100,'%','#C79BFF']]}
 async function pollStats(){const s=await invoke('stats');if(!s)return;const push=(a,v)=>{a.push(Math.round(v||0));a.shift()};push(ST.cpu,s.cpu);push(ST.gpu,s.gpu);S.gpuNA=s.gpu==null;push(ST.ram,s.mem);S.memText=`Memory: ${s.mem_used_gb} of ${s.mem_total_gb} GB in use.`}
 /* ---- moving particles behind the console ---- */
 const FX={on:false,parts:[],raf:0,last:0,tint:[120,170,255]};
@@ -876,7 +903,7 @@ const NAMES=store('cm-names',{}),ART=store('cm-art',{}),FIT=store('cm-fit',{});
 const ICON={
  lib:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
  desk:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
- set:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>',
+ set:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.6a1.7 1.7 0 0 1 3.4 0l.2 1a1.7 1.7 0 0 0 2.5 1.1l.9-.5a1.7 1.7 0 0 1 2.4 2.4l-.5.9a1.7 1.7 0 0 0 1.1 2.5l1 .2a1.7 1.7 0 0 1 0 3.4l-1 .2a1.7 1.7 0 0 0-1.1 2.5l.5.9a1.7 1.7 0 0 1-2.4 2.4l-.9-.5a1.7 1.7 0 0 0-2.5 1.1l-.2 1a1.7 1.7 0 0 1-3.4 0l-.2-1a1.7 1.7 0 0 0-2.5-1.1l-.9.5a1.7 1.7 0 0 1-2.4-2.4l.5-.9a1.7 1.7 0 0 0-1.1-2.5l-1-.2a1.7 1.7 0 0 1 0-3.4l1-.2a1.7 1.7 0 0 0 1.1-2.5l-.5-.9a1.7 1.7 0 0 1 2.4-2.4l.9.5a1.7 1.7 0 0 0 2.5-1.1z"/><circle cx="12" cy="12" r="3"/></svg>',
  wifi:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>',
  power:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>',
  bt:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>',
@@ -884,9 +911,9 @@ const ICON={
  play:'<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',
  chip:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>'
 };
-const HEAD=['games','apps','library','desktop','settings','conn','power'];
+const HEAD=['games','apps','library','desktop','conn','settings','power'];
 const kf=(zone,i)=>S.hz===zone&&S.hi===i?'kf':'';
-function homePills(){return(S.game?['cont']:[]).concat(['music','stats']).concat(S.dl&&S.dl.length?['dl']:[])}
+function homePills(){return(S.game?['cont']:[]).concat(['music','stats']).concat(S.dl&&S.dl.length?['dl']:[]).concat(S.padSeen||S.pcSeen?['st']:[])}
 
 function vHome(){
  const ap=S.htab==='apps',list=homeList(),cs=Math.min(ap?S.asel:S.sel,Math.max(0,list.length-1)),g=list[cs];
@@ -897,9 +924,10 @@ function vHome(){
  const tiles=list.map((x,i)=>`<button class="tile ${x.add?'add':''} ${i===cs?(onTiles?'on':'sel'):''}" data-act="sel:${i}" aria-label="${esc(x.t)}" style="background:${grad(x)}">${x.add?'+':!x.cover&&x.icon?`<img class="tic" src="${esc(x.icon)}" alt="" onerror="this.remove()">`:!x.cover?`<span style="position:absolute;left:8px;right:8px;top:8px;font:700 12px 'Space Grotesk',sans-serif;line-height:1.1;text-align:left">${esc(x.t)}</span>`:''}${S.game===x?'<em>Running</em>':''}</button>`).join('');
  const tx=48+cs*96,off=Math.max(0,tx-(1280-48-340)),nameLeft=tx-off;
  const pills=homePills().map((p,i)=>{
+  if(p==='st')return statusHtml(kf('pills',i));
   if(p==='cont')return `<button class="pill ${kf('pills',i)}" data-act="pill:cont"><span class="pi" style="background:${grad(S.game)}">${ICON.play}</span><span class="pt"><small>${S.game.app?'Back to':'Continue'}</small><b>${esc(S.game.t)}</b></span></button>`;
   if(p==='music'){const m=nowMedia();return `<button class="pill ${kf('pills',i)}" data-act="pill:music"><span class="pi" style="background:${artBg(m)}"></span><span class="pt"><small>${m?(m.playing?'Now playing':'Paused'):'Music'}</small><b>${m?esc(m.title):'Nothing playing'}</b></span></button>`}
-  if(p==='dl'){const d=S.dl[(S.dlI||0)%S.dl.length],pct=d.total?Math.floor(d.done/d.total*100):null;return `<button class="pill ${kf('pills',i)}" data-act="pill:dl" style="max-width:330px"><span class="pi" style="background:rgba(63,224,138,.22);color:#3FE08A">${ic('download',22)}</span><span class="pt" style="min-width:0"><small>${S.dl.length>1?`Downloading ${(S.dlI||0)%S.dl.length+1} of ${S.dl.length}`:'Downloading'} · ${esc(d.source)}${pct!=null?' · '+pct+'%':''}</small><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(d.name)}</b>${pct!=null?`<span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:5px;width:180px"><i style="display:block;height:4px;border-radius:2px;background:#3FE08A;width:${pct}%"></i></span>`:''}</span></button>`}
+  if(p==='dl'){const d=S.dl[(S.dlI||0)%S.dl.length],pct=d.total?Math.floor(d.done/d.total*100):null;return `<button class="pill ${kf('pills',i)}" data-act="pill:dl" style="max-width:330px"><span class="pi" style="background:rgba(255,92,154,.2);color:#FF5C9A">${ic('download',22)}</span><span class="pt" style="min-width:0"><small>${S.dl.length>1?`Downloading ${(S.dlI||0)%S.dl.length+1} of ${S.dl.length}`:'Downloading'} · ${esc(d.source)}${pct!=null?' · '+pct+'%':''}</small><b style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(d.name)}</b>${pct!=null?`<span style="display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin-top:5px;width:180px"><i style="display:block;height:4px;border-radius:2px;background:#FF5C9A;width:${pct}%"></i></span>`:''}</span></button>`}
   const h=S.hs||{};return `<button class="pill ${kf('pills',i)}" data-act="pill:stats"><span class="pi" style="background:rgba(91,155,255,.25)">${ICON.chip}</span><span class="pt"><small>PC stats</small><b>CPU ${h.cpu==null?'–':h.cpu+'%'} · GPU ${h.gpu==null?'–':h.gpu+'%'}</b></span><span class="mini"><i style="height:${h.cpu||0}%"></i><i style="height:${h.gpu||0}%;background:#3FE08A"></i></span></button>`;
  }).join('');
  return `<div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,13,.82) 0%,rgba(5,7,13,.3) 45%,rgba(5,7,13,0) 70%),linear-gradient(180deg,rgba(5,7,13,.6) 0%,rgba(5,7,13,0) 22%,rgba(5,7,13,0) 55%,rgba(5,7,13,.92) 100%)"></div>
@@ -908,8 +936,8 @@ function vHome(){
   <div style="display:flex;gap:10px;align-items:center">
    <button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button>
    <button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button>
-   <button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button>
-   <button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button>
+   <button class="ic ${kf('header',4)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button>
+   <button class="ic ${kf('header',5)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button>
    <button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>
    <span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
   </div></header>
@@ -924,15 +952,15 @@ function vHome(){
   <span style="font-size:14px;color:rgba(255,255,255,.75);margin-left:6px">${ap?g.s:gmeta(g)}${g.last&&g.last!=='Never'?' · '+(ap?'opened ':'played ')+g.last.toLowerCase():''}</span>
  </div>
  <div class="hint" style="position:absolute;left:48px;top:560px"><span><b>←→</b>Choose</span><span><b>↑↓</b>Move</span><span><b>A</b>${ap?'Open':'Play'}</span><span><b>X</b>Options</span><span><b>LB</b><b>RB</b>Games / Apps</span><span><b>Y</b>Library</span><span><b>Menu</b>Settings</span><span><b>Guide</b>Quick menu</span></div>
- <section style="position:absolute;left:48px;right:48px;bottom:26px;display:flex;gap:14px">${pills}${statusHtml()}</section>`;
+ <section style="position:absolute;left:48px;right:48px;bottom:26px;display:flex;gap:14px">${pills}</section>`;
 }
 function emptyHome(ap){
  S.hz=S.hz==='header'?'header':'empty';
- const msg=ap?(S.appsScanned||!NATIVE?'No entertainment apps found yet. Netflix, Prime Video, Spotify, YouTube and others show up here once they’re installed.':'Looking for your apps…'):(S.scanned||!NATIVE?'No games found yet. Console Mode looks in Steam, Epic Games and GOG, and you can add any game yourself.':'Looking for your games…');
+ const msg=ap?(S.appsScanned||!NATIVE?'No entertainment apps found yet. Netflix, Prime Video, Spotify, YouTube and others show up here once they’re installed.':'Looking for your apps…'):(S.scanned||!NATIVE?'No games found yet. CouchMode looks in Steam, Epic Games and GOG, and you can add any game yourself.':'Looking for your games…');
  const btns=[['rescan:'+(ap?'apps':'games'),'Scan again'],...(ap?[]:[['addgame','Add a game']]),['go:desktop','Desktop']];
  return `<header style="position:absolute;left:48px;right:48px;top:22px;display:flex;align-items:center;justify-content:space-between">
   <nav style="display:flex;gap:26px"><button class="hn ${kf('header',0)}" data-act="htab:games" style="${ap?'color:rgba(255,255,255,.55)':'font-weight:600'}">Games</button><button class="hn ${kf('header',1)}" data-act="htab:apps" style="${ap?'font-weight:600':'color:rgba(255,255,255,.55)'}">Apps</button></nav>
-  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',5)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button><span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
+  <div style="display:flex;gap:10px;align-items:center"><button class="ic ${kf('header',2)}" aria-label="Library" data-act="go:library">${ICON.lib}</button><button class="ic ${kf('header',3)}" aria-label="Desktop" data-act="go:desktop">${ICON.desk}</button><button class="ic ${kf('header',4)}" aria-label="Wi-Fi and Bluetooth" data-act="conn">${ICON.wifi}</button><button class="ic ${kf('header',5)}" aria-label="Settings" data-act="go:settings">${ICON.set}</button><button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button><span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span></div></header>
  <section style="position:absolute;left:48px;top:240px;width:640px;display:flex;flex-direction:column;gap:18px"><div class="h" style="font-size:40px;font-weight:700;line-height:1.05">${ap?'Apps':'Games'}</div><p class="muted" style="margin:0;font-size:16px">${msg}</p>
  <div style="display:flex;gap:12px">${btns.map((b,i)=>`<button class="btn ${i===0?'pri':''} ${kf('empty',i)}" data-act="${b[0]}">${b[1]}</button>`).join('')}</div></section>
  <div class="hint" style="position:absolute;left:48px;bottom:28px"><span><b>LB</b><b>RB</b>Games / Apps</span><span><b>↑</b>Top bar</span><span><b>Menu</b>Settings</span><span><b>View</b>Desktop</span></div>`;
@@ -948,6 +976,16 @@ function pillAct(p){
  if(p==='music'){S.qm.open=true;S.qm.row=1;S.qm.col=2;S.qm.side=true;if(NATIVE){qT=0;pollMedia();pollVolume()}render();return}
  if(p==='dl'){const d=S.dl&&S.dl[(S.dlI||0)%S.dl.length];if(d)toast(d.name+(d.total?` · ${(d.done/1073741824).toFixed(1)} of ${(d.total/1073741824).toFixed(1)} GB`:' is downloading in '+d.source));return}
  if(p==='stats'){S.set.sec=SECS.findIndex(x=>x[1]==='power');S.set.side=false;S.set.g=0;S.set.o=0;go('settings')}
+ if(p==='st')openPowerMode();
+}
+function openPowerMode(){
+ const M=[['saver','Power saver'],['balanced','Balanced'],['perf','Performance']];
+ const pad=S.padBat,bat=S.pcBat,lv=['empty','low','medium','full'];
+ const sub=[pad?(pad.level!=null?'Controller battery '+lv[pad.level]:pad.kind==='wired'?'Controller wired':'Controller connected'):S.padSeen?'No controller':'',bat?'Battery '+bat.percent+'%'+(bat.charging?', charging':bat.plugged?', plugged in':''):'On mains power'].filter(Boolean).join(' · ');
+ const padIc=S.padSeen?`<span class="bat" title="${pad?'Controller connected':'No controller'}" style="${pad?'':'opacity:.45'}">${ic('pad',22)}${pad&&pad.level!=null?`<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${i*7}" y="${8-i*3}" width="5" height="${4+i*3}" rx="1.2" fill="currentColor" opacity="${i<pad.level?1:.28}"/>`).join('')}</svg>`:''}</span>`:'';
+ const pwrIc=bat?`<span class="bat" title="PC battery">${batSvg(bat.percent,bat.charging)}${bat.percent}%</span>`:`<span class="bat" title="On mains power">${ic('tv',20)}${PLUG}</span>`;
+ openSheet({title:'Power mode',sub,subHtml:padIc+pwrIc,grid:true,items:M.map(([k,l])=>({label:l+(PREF.power===k?' ✓':''),icon:k,fn:()=>{PREF.power=k;savePref();render();if(NATIVE)invoke('set_power',{mode:k}).then(ok=>toast(ok?'Power mode: '+l:'Couldn’t change the power mode'));else toast('Power mode: '+l)}}))});
+ if(S.sheet){S.sheet.i=Math.max(0,M.findIndex(m=>m[0]===PREF.power));renderSheet()}
 }
 function homeBtn(b){
  const ap=S.htab==='apps',list=homeList(),n=list.length,k=ap?'asel':'sel',pills=homePills();
@@ -1011,7 +1049,7 @@ function renderSheet(){
  const o=$('#opt'),sh=S.sheet;if(!sh){o.style.display='none';o.innerHTML='';o._html='';return}
  o.style.display='flex';
  const html=sh.grid?`<div style="padding:26px 30px;border-radius:26px;background:var(--gbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 24px 70px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:18px">
-  <div style="display:flex;justify-content:space-between;align-items:baseline"><div class="h" style="font-size:20px;font-weight:700">${esc(sh.title||'')}</div><div class="muted" style="font-size:14px">${esc(sh.sub||'')}</div></div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline;gap:28px"><div class="h" style="font-size:20px;font-weight:700">${esc(sh.title||'')}</div>${sh.subHtml?`<div style="display:flex;gap:14px;align-items:center;color:#c3cbe0" aria-label="${esc(sh.sub||'')}">${sh.subHtml}</div>`:`<div class="muted" style="font-size:14px">${esc(sh.sub||'')}</div>`}</div>
   <div style="display:flex;gap:14px">${sh.items.map((it,i)=>`<button class="pwr ${i===sh.i?'sf':''}" data-act="sheet:${i}" aria-label="${esc(it.label)}"><span class="pc">${picon(it.icon)}</span><span class="pl">${esc(it.label)}</span></button>`).join('')}</div>
   <div class="hint" style="font-size:12px"><span><b>←→</b>Choose</span><span><b>A</b>Select</span><span><b>B</b>Close</span></div></div>`:`<div style="width:460px;padding:22px;border-radius:24px;background:var(--gbg);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--gbrd);box-shadow:var(--ghi),0 24px 70px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px;margin-bottom:${sh.input?'300px':'0'}">
   <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">${sh.bg?`<div style="width:48px;height:48px;border-radius:10px;flex:none;background:${sh.bg}"></div>`:''}<div style="min-width:0"><div class="h" style="font-size:18px;font-weight:700">${esc(sh.title||'')}</div>${sh.sub?`<div class="muted" style="font-size:13px">${esc(sh.sub)}</div>`:''}</div></div>
@@ -1058,6 +1096,10 @@ function renameItem(g){
   {label:'Cancel'}]});
 }
 const PICON={
+ saver:'<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
+ balanced:'<path d="M12 4v16M6 20h12"/><path d="M4 8h16"/><path d="M7 8l-3 6h6zM17 8l-3 6h6z"/>',
+ perf:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ display:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
  sleep:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
  restart:'<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/>',
  shutdown:'<path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>',
@@ -1076,7 +1118,7 @@ function openPower(){
   {label:'Sign out',icon:'signout',fn:()=>confirm('signout','Sign out','Apps you have open will close.')},
   {label:'Lock',icon:'lock',fn:()=>run('lock','Lock')},
   {label:'Close to tray',icon:'tray',fn:()=>{if(NATIVE)invoke('hide_to_tray');else go('closed')}},
-  {label:'Quit Console Mode',icon:'quit',fn:()=>{if(NATIVE)invoke('exit_app');else go('closed')}}]});
+  {label:'Quit CouchMode',icon:'quit',fn:()=>{if(NATIVE)invoke('exit_app');else go('closed')}}]});
 }
 
 /* ---- Wi-Fi and Bluetooth ---- */
@@ -1145,7 +1187,7 @@ function renderConn(){
   <div style="display:flex;justify-content:space-between;align-items:center"><div class="h" style="font-size:24px;font-weight:700">Connectivity</div><span class="muted" style="font-size:13px">${esc(c.busy)}${rows.length>9?` · ${c.i+1} of ${rows.length}`:''}</span></div>
   <div class="tabs"><button class="tab ${c.tab==='wifi'?'on':''}" data-act="conntab:wifi">Wi-Fi</button><button class="tab ${c.tab==='bt'?'on':''}" data-act="conntab:bt">Bluetooth</button></div>
   <div style="flex:1;overflow:hidden;display:flex;flex-direction:column;gap:6px">${rows.map((r,i)=>i<cst||i>=cst+CVIS?'':`<button class="crow ${i===c.i?'sf':''}" data-act="crow:${i}">
-   <span style="display:flex;gap:12px;align-items:center;min-width:0">${r.sig!=null?bars(r.sig):r.bt?`<span style="color:${r.on?'#3FE08A':'#a9b4cc'}">${ICON.bt}</span>`:''}<span style="min-width:0;text-align:left"><b style="display:block;font-size:15px;font-weight:${r.on?700:500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</b>${r.sub?`<small style="color:#a9b4cc;font-size:12px">${esc(r.sub)}</small>`:''}</span></span>
+   <span style="display:flex;gap:12px;align-items:center;min-width:0">${r.sig!=null?bars(r.sig):r.bt?`<span style="color:${r.on?'#FF5C9A':'#a9b4cc'}">${ICON.bt}</span>`:''}<span style="min-width:0;text-align:left"><b style="display:block;font-size:15px;font-weight:${r.on?700:500};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.label)}</b>${r.sub?`<small style="color:#a9b4cc;font-size:12px">${esc(r.sub)}</small>`:''}</span></span>
    <span style="display:flex;gap:8px;align-items:center;color:#a9b4cc">${r.lock?ICON.lock:''}${r.toggle!=null||r.right?`<span class="sw ${r.toggle?'on':''}"><i></i></span>`:''}</span></button>`).join('')}</div>
   <div class="hint" style="font-size:12px"><span><b>↑↓</b>Move</span><span><b>A</b>Select</span><span><b>LB</b><b>RB</b>Wi-Fi / Bluetooth</span><span><b>Y</b>Search</span><span><b>B</b>Close</span></div>
  </aside>`;
@@ -1580,6 +1622,7 @@ const IC={
  stick:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/>',
  pad:'<path d="M7 8h10a5 5 0 0 1 4.6 7l-.8 1.8a2.5 2.5 0 0 1-4.2.5L15 15H9l-1.6 2.3a2.5 2.5 0 0 1-4.2-.5L2.4 15A5 5 0 0 1 7 8z"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16.5" cy="11.5" r=".8"/><circle cx="18" cy="13.5" r=".8"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+ speaker:'<path d="M3 10a2 2 0 0 1 2-2h3l4.6-4.1a.8.8 0 0 1 1.4.6v15a.8.8 0 0 1-1.4.6L8 16H5a2 2 0 0 1-2-2z" fill="currentColor" stroke="none"/><path d="M16.2 9a4.4 4.4 0 0 1 0 6M19 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke-width="2.2"/>',
  music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
  keypad:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h.01M12 7h.01M15 7h.01M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01"/>',
  tv:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
@@ -1596,11 +1639,11 @@ const IC={
  bt:'<path d="M7 7l10 10-5 5V2l5 5L7 17"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const ic=(k,sz=18)=>IC[k]?`<svg class="ico" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`:'';
-const SECIC={sounds:'music',conn:'wifi',appearance:'home',controller:'pad',artwork:'image',music:'music',signin:'keypad',power:'tv',startup:'rocket',updates:'download'};
-const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',tbAuto:'tv',sounds:'music',sfxVol:'music',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
+const SECIC={library:'home',sounds:'speaker',controller:'pad',apps:'grid',conn:'wifi',power:'tv',music:'play',system:'rocket',updates:'download'};
+const KIC={radioWifi:'wifi',radioBt:'bt',fullApps:'tv',tbAuto:'tv',sounds:'music',sfxVol:'speaker',sortGames:'sort',sortApps:'grid',particles:'sparkle',showHidden:'eye',homeScreen:'home',cursor:'pointer',leftStick:'stick',sgdbKey:'key',steamArt:'image',spClient:'key',bright:'sun',power:'bolt',res:'tv',hz:'hz',startup:'power',pinpad:'keypad'};
 const BIC={backup:'download',restore:'reset',sndfolder:'folder',sndbuiltin:'reset',connwifi:'wifi',connbt:'bt',unhide:'eye',artall:'refresh',artclear:'trash',spconnect:'link',spdisconnect:'unlink',reset:'reset',signout:'logout',tray:'tray',exit:'x',updcheck:'refresh',updinstall:'download'};
 
-/* ---------- menu sounds: Console Mode's own, or files from a folder on this PC ---------- */
+/* ---------- menu sounds: CouchMode's own, or files from a folder on this PC ---------- */
 // Which numbered file in a sound folder plays for each event.
 const SND_MAP={move:17,moveKey:16,edge:40,tab:6,section:7,switcher:8,select:11,back:5,toggleOn:36,toggleOff:35,slider:34,shot:37,qmOpen:25,qmClose:9,menuOpen:29,menuClose:10,home:28,startup:29,logout:22,dialog:26,yes:45,no:24,neutral:23,errDialog:27,osk:30,key:38,backspace:4,textErr:12,toastInfo:18,toastAct:19,toastErr:14,error:13,search:2,noResults:1,dlDone:32,added:33,btOn:20,btOff:21,pin:31};
 let SPACK=store('cm-soundpack',null);
@@ -1632,7 +1675,7 @@ async function pickSoundFolder(){
  SPACK={folder,files};keep('cm-soundpack',SPACK);for(const k in SBUF)delete SBUF[k];sndPreload();
  toast('Using your sounds ('+n+' of '+Object.keys(SND_MAP).length+' spots)');setTimeout(()=>sfx('select'),300);render();
 }
-function useBuiltinSounds(){SPACK=null;keep('cm-soundpack',null);for(const k in SBUF)delete SBUF[k];sndPreload();toast('Using Console Mode’s built-in sounds');setTimeout(()=>sfx('select'),300);render()}
+function useBuiltinSounds(){SPACK=null;keep('cm-soundpack',null);for(const k in SBUF)delete SBUF[k];sndPreload();toast('Using CouchMode’s built-in sounds');setTimeout(()=>sfx('select'),300);render()}
 // a fingerprint of "where the selection is", to tell a real move from bumping into an edge
 function navSig(){const q=S.qm,st=S.set,sp=S.sp,c=S.conn,G=S.gal,o=S.osk;return JSON.stringify([S.screen,S.sel,S.asel,S.lsel,S.hz,S.lz,S.htab,st&&[st.sec,st.side,st.g,st.o],q.open&&[q.row,q.col,q.side],S.sheet&&S.sheet.i,c&&[c.i,c.tab],sp&&[sp.i,sp.tab],G&&[G.i,G.ti,G.zone,G.k],S.crop&&S.crop.f,o.open&&[o.r,o.c]])}
 const SFX_BTN={A:'select',X:'select',Y:'select',B:'back',View:'back',Menu:'select',LB:'tab',RB:'tab'};
@@ -1739,7 +1782,7 @@ if(OVERLAY){
  ev.listen('game_ended',()=>{if(S.game&&!S.game.app){S.game=null;render()}});
  ev.listen('padstatus',e=>{S.pad=e.payload?'Xbox-style controller':'';if(S.screen==='home')render()});
  ev.listen('spotify_code',e=>spFinish(e.payload||{}));
- ev.listen('update-progress',e=>{const p=e.payload||{};if(S.upd){S.upd.pct=p.total?p.done/p.total*100:null;S.upd.busy=p.total&&p.done>=p.total?'Installing… Console Mode will reopen':'Downloading…';if(S.screen==='settings')render()}});
+ ev.listen('update-progress',e=>{const p=e.payload||{};if(S.upd){S.upd.pct=p.total?p.done/p.total*100:null;S.upd.busy=p.total&&p.done>=p.total?'Installing… CouchMode will reopen':'Downloading…';if(S.screen==='settings')render()}});
  invoke('app_build').then(b=>{S.build=b});invoke('set_extra_buttons',{map:[]});invoke('set_fullscreen_apps',{on:PREF.fullApps!==false});invoke('set_taskbar_autohide',{on:!!PREF.tbAuto});
  setInterval(pollDownloads,5000);setTimeout(pollDownloads,2500);
  sndPreload();setTimeout(()=>sfx('startup'),600);
@@ -1761,16 +1804,16 @@ function batSvg(pct,charging){const w=Math.max(1,Math.round(16*Math.max(0,Math.m
  return `<svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><rect x="1" y="1" width="21" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="23" y="4.5" width="2" height="5" rx="1" fill="currentColor"/><rect x="3.5" y="3.5" width="${w}" height="7" rx="1.5" fill="${col}"/>${charging?'<path d="M12.5 2.5 9 7.5h3l-1 4 3.6-5h-3z" fill="#0b1220" stroke="#fff" stroke-width=".8"/>':''}</svg>`}
 const PADLV=['empty','low','medium','full'];
 const PLUG='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0z"/><path d="M12 17v5"/></svg>';
-function statusHtml(){if(!S.padSeen&&!S.pcSeen)return'';const p=S.padBat,b=S.pcBat;let h='';
+function statusHtml(fc=''){if(!S.padSeen&&!S.pcSeen)return'';const p=S.padBat,b=S.pcBat;let h='';
  if(S.padSeen){if(p){const lv=p.level;h+=`<span class="bat ${lv===0?'low':''}" title="Controller" aria-label="Controller ${lv!=null?'battery '+PADLV[lv]:p.kind==='wired'?'wired':'connected'}">${ic('pad',22)}${lv!=null?`<svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">${[0,1,2].map(i=>`<rect x="${i*7}" y="${8-i*3}" width="5" height="${4+i*3}" rx="1.2" fill="currentColor" opacity="${i<lv?1:.28}"/>`).join('')}</svg>`:`<small style="font-size:12px;color:#a9b4cc">${p.kind==='wired'?'Wired':'Connected'}</small>`}</span>`}
   else h+=`<span class="bat" style="opacity:.55" aria-label="No controller">${ic('pad',22)}<small style="font-size:12px">None</small></span>`}
  if(S.pcSeen){if(b)h+=`<span class="bat ${b.percent<=15&&!b.plugged?'low':''}" title="PC battery" aria-label="PC battery ${b.percent}%${b.charging?', charging':''}">${batSvg(b.percent,b.charging)}${b.percent}%</span>`;
   else h+=`<span class="bat" title="PC power" aria-label="PC on mains power">${ic('tv',20)}${PLUG}</span>`}
- return `<div class="stpill" style="margin-left:auto;align-self:center;height:48px;padding:0 18px;border-radius:24px;display:flex;gap:16px;align-items:center;background:var(--gbg);border:1px solid var(--gbrd);box-shadow:var(--ghi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)">${h}</div>`}
+ return `<button class="stpill pill ${fc}" data-act="pill:st" aria-label="Power mode and controller" style="margin-left:auto;align-self:center;height:62px;padding:0 18px;border-radius:24px;display:flex;gap:16px;align-items:center;background:var(--gbg);border:1px solid var(--gbrd);box-shadow:var(--ghi);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)">${h}<span class="bat" title="Power mode" aria-label="Power mode ${{saver:'power saver',balanced:'balanced',perf:'performance'}[PREF.power]||'balanced'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICON[PREF.power]||PICON.balanced}</svg></span></button>`}
 function hm(sec){const h=Math.floor(sec/3600),m=Math.round(sec%3600/60);return h?`${h} h ${m} min`:`${m} min`}
 function pcBatHtml(){const b=S.pcBat;if(!b)return'';
  const st=b.charging?'Charging':b.plugged?'Plugged in':b.secs_left?'About '+hm(b.secs_left)+' left':'On battery';
- return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic('bolt',16)}Battery</div><div style="display:flex;gap:16px;align-items:center;width:560px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)"><span class="bat ${b.percent<=15&&!b.plugged?'low':''}" style="font-size:22px;font-weight:600">${batSvg(b.percent,b.charging)}${b.percent}%</span><span style="font-size:14px;color:#c9d2e6">${st}${b.saver?' · Battery saver is on':''}</span></div></div>`}
+ return `<div><div class="gl" style="display:flex;gap:8px;align-items:center">${ic('bolt',16)}Battery</div><div style="display:flex;gap:16px;align-items:center;width:100%;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.06)"><span class="bat ${b.percent<=15&&!b.plugged?'low':''}" style="font-size:22px;font-weight:600">${batSvg(b.percent,b.charging)}${b.percent}%</span><span style="font-size:14px;color:#c9d2e6">${st}${b.saver?' · Battery saver is on':''}</span></div></div>`}
 async function pollBatteries(){if(!NATIVE||OVERLAY)return;
  const [p,b]=await Promise.all([invoke('pad_battery'),invoke('pc_battery')]);
  const ch=!S.padSeen||JSON.stringify([p,b])!==JSON.stringify([S.padBat,S.pcBat]);S.padBat=p||null;S.pcBat=b||null;S.padSeen=S.pcSeen=true;
@@ -1780,26 +1823,36 @@ function spSetupHtml(){const ok=spConnected();
  const qr=S.qr?S.qr:`<div style="width:150px;height:150px;display:flex;align-items:center;justify-content:center;color:#333;font-size:12px;text-align:center">QR code</div>`;
  const step=(n,t)=>`<li style="display:flex;gap:12px"><b style="flex:none;width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.14);display:inline-flex;align-items:center;justify-content:center;font-size:13px">${n}</b><span>${t}</span></li>`;
  return `<div style="display:flex;gap:28px;align-items:flex-start;max-width:900px">
- <div style="flex:1;font-size:14px;line-height:1.55;color:#c9d2e6"><div style="margin-bottom:10px"><b style="color:#fff">${ok?'● Spotify is connected':'○ Spotify isn’t connected yet'}</b>. Play, pause, skip and volume in the quick menu already work with any music app. Connecting adds Up next and the Play / Shuffle buttons, and needs <b style="color:#fff">Spotify Premium</b>.</div>
+ <div style="flex:1;font-size:16px;line-height:1.6;color:#c9d2e6"><div style="margin-bottom:10px"><b style="color:#fff">${ok?'● Spotify is connected':'○ Spotify isn’t connected yet'}</b>. Play, pause, skip and volume in the quick menu already work with any music app. Connecting adds Up next and the Play / Shuffle buttons, and needs <b style="color:#fff">Spotify Premium</b>.</div>
  ${ok?'':`<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px">
  ${step(1,'Scan the code with your phone (or open <b style="color:#fff">developer.spotify.com/dashboard</b>) and sign in with your Spotify account.')}
  ${step(2,'Tap <b style="color:#fff">Create app</b>. Any name and description is fine.')}
  ${step(3,`Under Redirect URIs add <b style="color:#fff;user-select:all">${SP_REDIRECT}</b>, tick <b style="color:#fff">Web API</b>, then save.`)}
- ${step(4,'Copy the app’s <b style="color:#fff">Client ID</b> into the box above, then press <b style="color:#fff">Connect Spotify</b> and agree on the page that opens.')}</ol>`}</div>
+ ${step(4,'Copy the app’s <b style="color:#fff">Client ID</b> into the box below, then press <b style="color:#fff">Connect Spotify</b> and agree on the page that opens.')}</ol>`}</div>
  ${ok?'':`<div style="flex:none;text-align:center"><div style="width:150px;height:150px;padding:8px;border-radius:14px;background:#fff;box-sizing:content-box" class="qrbox">${qr}</div><div style="font-size:12px;color:#8b96ad;margin-top:6px">Spotify dashboard</div></div>`}</div>`}
 const BK_SKIP=['cm-spotify'];
 async function backupSave(){const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cm-')&&!BK_SKIP.includes(k))data[k]=localStorage.getItem(k)}
- const text=JSON.stringify({app:'Console Mode',v:1,build:S.build||null,saved:new Date().toISOString(),data},null,1);
+ const text=JSON.stringify({app:'CouchMode',v:1,build:S.build||null,saved:new Date().toISOString(),data},null,1);
  if(!NATIVE){toast('Backups save to a file in the Windows app');return}
  try{if(await invoke('backup_save',{text}))toast('Settings backed up')}catch(e){sfx('error');toast('Couldn’t save the backup: '+e)}}
 async function backupRestore(){if(!NATIVE){toast('Restore from a file in the Windows app');return}
  let text;try{text=await invoke('backup_open')}catch(e){sfx('error');toast('Couldn’t open that file: '+e);return}
  if(!text)return;let o;try{o=JSON.parse(text)}catch(e){o=null}
- if(!o||o.app!=='Console Mode'||!o.data||typeof o.data!=='object'){sfx('error');toast('That isn’t a Console Mode settings backup');return}
+ if(!o||!['CouchMode','Console '+'Mode'].includes(o.app)||!o.data||typeof o.data!=='object'){sfx('error');toast('That isn’t a CouchMode settings backup');return}
  let n=0;for(const [k,v] of Object.entries(o.data)){if(typeof k==='string'&&k.startsWith('cm-')&&!BK_SKIP.includes(k)&&typeof v==='string'){try{localStorage.setItem(k,v);n++}catch(e){}}}
  toast(`Restored ${n} settings. Reloading…`);setTimeout(()=>location.reload(),1200)}
 function setAway(on){if(S.away===on)return;S.away=on;document.documentElement.classList.toggle('away',on);if(!on){render();pollBatteries()}}
 if(NATIVE&&!OVERLAY){
+ (async()=>{
+  const dump=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cm-')&&!BK_SKIP.includes(k))d[k]=localStorage.getItem(k)}return d};
+  let have=false;try{have=!!localStorage.getItem('cm-pref')}catch(e){}
+  if(!have){try{const t=await invoke('auto_backup_read');const o=t&&JSON.parse(t);if(o&&o.data&&Object.keys(o.data).length){for(const [k,v] of Object.entries(o.data))if(k.startsWith('cm-')&&typeof v==='string')localStorage.setItem(k,v);location.reload();return}}catch(e){}}
+  try{const o=await invoke('setup_options');if(o&&o.startup!=null)PREF.startup=o.startup===1;if(o&&o.pinpad!=null)PREF.pinpad=o.pinpad===1;if(o&&(o.startup!=null||o.pinpad!=null))savePref()}catch(e){}
+  const save=()=>invoke('auto_backup',{text:JSON.stringify({app:'CouchMode',v:1,saved:new Date().toISOString(),data:dump()})}).catch(()=>{});
+  await save();invoke('migrate_old').catch(()=>{});
+  setInterval(save,300000);
+ })();
+ setTimeout(async()=>{if(PREF.autoUpd===false)return;try{const r=await invoke('update_check');if(r&&r.newer){S.upd=r;toast('Build '+r.latest.build+' is ready. Install it from Settings › Updates.')}}catch(e){}},20000);
  try{const w=window.__TAURI__.webviewWindow.getCurrentWebviewWindow();w.listen('tauri://blur',()=>setAway(true));w.listen('tauri://focus',()=>setAway(false))}catch(e){}
  setInterval(()=>{if(!S.away)pollBatteries()},10000);setTimeout(pollBatteries,1500);
 }
@@ -1811,7 +1864,7 @@ setInterval(()=>{
  tickProgress();
  tickStats();if(S.qm.open)renderQM();
  if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&Date.now()-(S.brT||0)>8000){S.brT=Date.now();invoke('get_brightness').then(v=>{if(v!=null&&v!==PREF.bright){PREF.bright=v;if(S.screen==='settings')render()}})}
- if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='conn'&&Date.now()-(S.radioT||0)>5000){S.radioT=Date.now();Promise.all([invoke('radio_get',{kind:'wifi'}),invoke('radio_get',{kind:'bluetooth'})]).then(([w,b])=>{const ch=PREF.radioWifi!==!!w||PREF.radioBt!==!!b;PREF.radioWifi=!!w;PREF.radioBt=!!b;if(ch&&S.screen==='settings')render()})}if(S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&!S.set.confirm)render();
+ if(NATIVE&&S.screen==='settings'&&SECS[S.set.sec][1]==='conn'&&Date.now()-(S.radioT||0)>5000){S.radioT=Date.now();Promise.all([invoke('wifi_list',{scan:false}),invoke('bt_list',{scan:false})]).then(([w,b])=>{const ci={wifi:(w||[]).find(n=>n.connected)||null,bt:(b||[]).filter(d=>d.connected)};if(JSON.stringify(ci)!==JSON.stringify(S.connInfo)){S.connInfo=ci;if(S.screen==='settings'&&!S.sheet&&!S.conn)render()}}).catch(()=>{});Promise.all([invoke('radio_get',{kind:'wifi'}),invoke('radio_get',{kind:'bluetooth'})]).then(([w,b])=>{const ch=PREF.radioWifi!==!!w||PREF.radioBt!==!!b;PREF.radioWifi=!!w;PREF.radioBt=!!b;if(ch&&S.screen==='settings')render()})}if(S.screen==='settings'&&SECS[S.set.sec][1]==='power'&&!S.set.confirm)render();
  const gt=$('#gt');if(gt&&S.game)gt.textContent=mmss(Math.floor((Date.now()-S.gameStart)/1000));
 },1000);
 function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`}
