@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 Android TV home screen banner -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <size android:width="320dp" android:height="180dp" />
+            <gradient android:angle="315" android:endColor="#FF05070D" android:startColor="#FF16213A" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_airplay" android:gravity="center"
+        android:width="72dp" android:height="72dp" />
+</layer-list>

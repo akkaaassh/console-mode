@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AirPlay Receiver</string>
+    <string name="ready_title">Ready for AirPlay</string>
+    <string name="hint">On your iPhone, open Control Center, tap Screen Mirroring and choose “%1$s”.</string>
+    <string name="status_starting">Starting…</string>
+    <string name="status_ready">Listening on %1$s · iPhone and TV must be on the same network</string>
+    <string name="status_failed">Could not start the receiver (error %1$d)</string>
+    <string name="connected">%1$s connected</string>
+    <string name="rename">Rename this TV</string>
+    <string name="rename_title">Name shown on your iPhone</string>
+</resources>

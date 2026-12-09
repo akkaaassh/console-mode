@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fallback launcher icon for Android 7.x (adaptive icon is used on 8.0+) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size android:width="48dp" android:height="48dp" />
+            <solid android:color="#FF16213A" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/ic_airplay" android:bottom="10dp" android:left="10dp"
+        android:right="10dp" android:top="10dp" />
+</layer-list>
