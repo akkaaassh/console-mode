@@ -48,6 +48,8 @@ class MainActivity : Activity(), AirPlayBridge.Listener {
     @Volatile private var streaming = false
     @Volatile private var connections = 0
     @Volatile private var lastFeedback = 0L
+    private val bonjourStatus = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile private var serverPort = 0
     private var videoWidth = 16
     private var videoHeight = 9
 
@@ -117,7 +119,11 @@ class MainActivity : Activity(), AirPlayBridge.Listener {
         hintText.text = getString(R.string.hint, name)
         statusText.text = getString(R.string.status_starting)
         control.post {
-            val pub = publisher ?: BonjourPublisher(this).also { publisher = it }
+            bonjourStatus.clear()
+            val pub = publisher ?: BonjourPublisher(this) { type, ok, detail ->
+                bonjourStatus[type] = if (ok) "OK" else "FAILED ($detail)"
+                ui.post { updateStatus() }
+            }.also { publisher = it }
             AirPlayBridge.publisher = pub
             val (mac, hw) = hardwareAddress()
             val (w, h) = displaySize()
@@ -125,13 +131,8 @@ class MainActivity : Activity(), AirPlayBridge.Listener {
                 name, mac, hw, w, h, 60, File(filesDir, "airplay.key").absolutePath
             )
             serverRunning = port > 0
-            ui.post {
-                statusText.text = if (port > 0) {
-                    getString(R.string.status_ready, localIp() ?: "no network")
-                } else {
-                    getString(R.string.status_failed, port)
-                }
-            }
+            serverPort = port
+            ui.post { updateStatus() }
         }
     }
 
@@ -265,6 +266,21 @@ class MainActivity : Activity(), AirPlayBridge.Listener {
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+    }
+
+    /** Diagnostic status line: server port, network address and Bonjour advertising results. */
+    private fun updateStatus() {
+        val port = serverPort
+        if (port < 0) {
+            statusText.text = getString(R.string.status_failed, port)
+            return
+        }
+        if (port == 0) return
+        val ip = localIp() ?: "NO NETWORK"
+        val airplay = bonjourStatus["_airplay._tcp"] ?: "waiting…"
+        val raop = bonjourStatus["_raop._tcp"] ?: "waiting…"
+        statusText.text = "Receiver on $ip:$port  ·  AirPlay announce: $airplay  ·  Audio announce: $raop\n" +
+            "Android ${Build.VERSION.RELEASE} · ${Build.MANUFACTURER} ${Build.MODEL} · iPhone must be on the same Wi-Fi"
     }
 
     // ---------------------------------------------------------------- helpers

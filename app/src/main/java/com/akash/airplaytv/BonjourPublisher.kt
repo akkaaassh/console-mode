@@ -10,7 +10,11 @@ import android.util.Log
  * Advertises the _airplay._tcp and _raop._tcp services with Android's NsdManager,
  * so the TV shows up in the iPhone's Screen Mirroring list.
  */
-class BonjourPublisher(context: Context) : AirPlayBridge.ServicePublisher {
+class BonjourPublisher(
+    context: Context,
+    /** Reports each service's result: ok = advertised, otherwise the NsdManager error code. */
+    private val onStatus: (type: String, ok: Boolean, detail: String) -> Unit = { _, _, _ -> }
+) : AirPlayBridge.ServicePublisher {
 
     private val nsd = context.getSystemService(Context.NSD_SERVICE) as NsdManager
     private val listeners = HashMap<String, NsdManager.RegistrationListener>()
@@ -36,9 +40,11 @@ class BonjourPublisher(context: Context) : AirPlayBridge.ServicePublisher {
         val listener = object : NsdManager.RegistrationListener {
             override fun onServiceRegistered(info: NsdServiceInfo) {
                 Log.i(TAG, "Advertised ${info.serviceName} ($type) on port $port")
+                onStatus(type, true, info.serviceName)
             }
             override fun onRegistrationFailed(info: NsdServiceInfo, errorCode: Int) {
                 Log.e(TAG, "Advertising $type failed: $errorCode")
+                onStatus(type, false, "error $errorCode")
             }
             override fun onServiceUnregistered(info: NsdServiceInfo) {}
             override fun onUnregistrationFailed(info: NsdServiceInfo, errorCode: Int) {}
@@ -49,6 +55,7 @@ class BonjourPublisher(context: Context) : AirPlayBridge.ServicePublisher {
             true
         } catch (e: Exception) {
             Log.e(TAG, "registerService($type) threw", e)
+            onStatus(type, false, e.javaClass.simpleName + ": " + e.message)
             false
         }
     }
