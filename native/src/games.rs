@@ -36,6 +36,11 @@ pub struct Game {
 pub fn scan() -> Vec<Game> {
     let mut v = steam();
     v.extend(epic());
+    for g in epic_v2() {
+        if !v.iter().any(|x| x.id == g.id) {
+            v.push(g);
+        }
+    }
     v.extend(gog());
     v.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
     v.dedup_by(|a, b| a.id == b.id);
@@ -152,6 +157,15 @@ pub fn downloads() -> Vec<Download> {
                 if !name.is_empty() {
                     out.push(Download { name, source: "Epic".into(), done: 0, total: 0 });
                 }
+            }
+        }
+    }
+    let cat = epic_v2_catalog();
+    for e in epic_v2_entries() {
+        if e.get("complete").and_then(|v| v.as_bool()) == Some(false) {
+            let (name, _) = epic_v2_name(&e, &cat);
+            if !out.iter().any(|d| d.name == name) {
+                out.push(Download { name, source: "Epic".into(), done: 0, total: 0 });
             }
         }
     }
@@ -292,6 +306,140 @@ fn epic() -> Vec<Game> {
     out
 }
 
+/// Folder of the rebuilt Epic Games Launcher ("eglv2", Early Preview from Oct 2026),
+/// which no longer writes the classic Manifests\*.item files.
+fn epic_v2_root() -> Option<PathBuf> {
+    let from_reg = reg::read_str(reg::HKEY_CURRENT_USER, "Software\\Epic Games\\EpicGamesLauncher", "AppDataPath")
+        .map(PathBuf::from)
+        .filter(|p| p.join("installations.jsonl").exists());
+    from_reg.or_else(|| {
+        let p = PathBuf::from(std::env::var("LOCALAPPDATA").ok()?).join("com.epicgames.eglv2");
+        p.join("installations.jsonl").exists().then_some(p)
+    })
+}
+
+/// installations.jsonl is an append-only log: keep the latest line per installationId,
+/// and skip DLC and other parts (lines with a parentInstallationId).
+fn epic_v2_entries() -> Vec<serde_json::Value> {
+    let Some(root) = epic_v2_root() else { return vec![] };
+    let Ok(t) = fs::read_to_string(root.join("installations.jsonl")) else { return vec![] };
+    parse_v2(&t)
+}
+
+fn parse_v2(t: &str) -> Vec<serde_json::Value> {
+    let mut order: Vec<String> = Vec::new();
+    let mut latest: std::collections::HashMap<String, serde_json::Value> = Default::default();
+    for line in t.lines() {
+        let Ok(j) = serde_json::from_str::<serde_json::Value>(line.trim()) else { continue };
+        let Some(id) = j.get("installationId").and_then(|v| v.as_str()).map(str::to_string) else { continue };
+        if !latest.contains_key(&id) {
+            order.push(id.clone());
+        }
+        latest.insert(id, j);
+    }
+    order
+        .into_iter()
+        .filter_map(|id| latest.remove(&id))
+        .filter(|j| j.get("parentInstallationId").map_or(true, |v| v.is_null() || v.as_str() == Some("")))
+        .collect()
+}
+
+/// The new launcher's catalog cache: { items: { "<itemId>": { item: {...} } } }.
+fn epic_v2_catalog() -> serde_json::Value {
+    epic_v2_root()
+        .and_then(|r| fs::read_to_string(r.join("cache\\prod\\catalog-cache.json")).ok())
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(serde_json::Value::Null)
+}
+
+/// Catalog entry of the rebuilt launcher, for artwork.
+pub fn epic_v2_catalog_item_pub(item_id: &str) -> Option<serde_json::Value> {
+    epic_v2_catalog_item(&epic_v2_catalog(), item_id)
+}
+
+pub(crate) fn epic_v2_catalog_item(cat: &serde_json::Value, item_id: &str) -> Option<serde_json::Value> {
+    let it = cat.get("items")?.get(item_id)?;
+    Some(it.get("item").cloned().unwrap_or_else(|| it.clone()))
+}
+
+/// "ManifoldGarden" -> "Manifold Garden"
+fn folder_title(dir: &str) -> String {
+    let base = dir.trim_end_matches(['\\', '/']).rsplit(['\\', '/']).next().unwrap_or(dir);
+    let mut out = String::new();
+    let chars: Vec<char> = base.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        if c == '_' || c == '-' {
+            out.push(' ');
+            continue;
+        }
+        if i > 0 && c.is_uppercase() && (chars[i - 1].is_lowercase() || chars.get(i + 1).is_some_and(|n| n.is_lowercase()) && chars[i - 1].is_uppercase()) {
+            out.push(' ');
+        }
+        out.push(c);
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// (display name, is it a game). The log has no names; the catalog cache does.
+fn epic_v2_name(e: &serde_json::Value, cat: &serde_json::Value) -> (String, bool) {
+    let g = |k: &str| e.get(k).and_then(|v| v.as_str()).unwrap_or("");
+    let item = epic_v2_catalog_item(cat, g("itemId"));
+    let title = item
+        .as_ref()
+        .and_then(|i| i.get("title").or_else(|| i.get("name")).and_then(|v| v.as_str()))
+        .map(str::to_string)
+        .filter(|t| !t.trim().is_empty());
+    let mut is_game = true;
+    if let Some(cats) = item.as_ref().and_then(|i| i.get("categories")).and_then(|v| v.as_array()) {
+        let paths: Vec<String> = cats
+            .iter()
+            .filter_map(|c| c.get("path").and_then(|p| p.as_str()).or_else(|| c.as_str()))
+            .map(|p| p.to_ascii_lowercase())
+            .collect();
+        if !paths.is_empty() && !paths.iter().any(|p| p.starts_with("games")) && paths.iter().any(|p| p.starts_with("addons") || p.contains("dlc") || p.starts_with("engines") || p.contains("plugins")) {
+            is_game = false;
+        }
+    }
+    (title.unwrap_or_else(|| folder_title(g("dir"))), is_game)
+}
+
+fn epic_v2() -> Vec<Game> {
+    let cat = epic_v2_catalog();
+    let mut out = Vec::new();
+    for e in epic_v2_entries() {
+        if e.get("complete").and_then(|v| v.as_bool()) != Some(true) {
+            continue;
+        }
+        let g = |k: &str| e.get(k).and_then(|v| v.as_str()).unwrap_or("").to_string();
+        let (dir, ns, item, app) = (g("dir"), g("namespace"), g("itemId"), g("artifactId"));
+        if dir.is_empty() || app.is_empty() || !Path::new(&dir).exists() {
+            continue;
+        }
+        let (name, is_game) = epic_v2_name(&e, &cat);
+        if !is_game || name.is_empty() {
+            continue;
+        }
+        out.push(Game {
+            id: format!("epic:{app}"),
+            name,
+            source: "Epic".into(),
+            launch_kind: "uri".into(),
+            launch_target: format!("com.epicgames.launcher://apps/{ns}%3A{item}%3A{app}?action=launch&silent=true"),
+            workdir: None,
+            folder: Some(dir.clone()),
+            last_played: 0,
+            installed: created_secs(Path::new(&dir)),
+            size_gb: None,
+            cover: None,
+            hero: None,
+            logo: None,
+            steam_appid: None,
+            epic_item: Some(item).filter(|x| !x.is_empty()),
+        });
+    }
+    out
+}
+
 fn gog() -> Vec<Game> {
     let key = "SOFTWARE\\WOW6432Node\\GOG.com\\Games";
     let mut out = Vec::new();
@@ -351,5 +499,36 @@ mod download_tests {
         let d = steam_download(acf).unwrap();
         assert_eq!((d.name.as_str(), d.done, d.total), ("Half Game", 250, 1000));
         assert!(steam_download(&acf.replace("\"250\"", "\"1000\"")).is_none());
+    }
+}
+
+#[cfg(test)]
+mod tests_epic_v2 {
+    #[test]
+    fn folder_titles() {
+        assert_eq!(super::folder_title("C:\\Users\\a\\Epic Games\\ManifoldGarden"), "Manifold Garden");
+        assert_eq!(super::folder_title("GTAViceCity"), "GTA Vice City");
+        assert_eq!(super::folder_title("TWDTTDS"), "TWDTTDS");
+        assert_eq!(super::folder_title("rocket_league"), "rocket league");
+    }
+
+    #[test]
+    fn latest_line_per_install() {
+        let log = r#"{"version":1,"writtenAt":"2026-11-14T16:25:27Z","entries":0}
+{"installationId":"a","complete":false,"dir":"C:\\Epic Games\\ManifoldGarden","namespace":"ns","itemId":"it","artifactId":"Lorikeet","pendingVersion":"1"}
+{"installationId":"b","parentInstallationId":"a","complete":true,"dir":"x","artifactId":"Dlc"}
+{"installationId":"a","complete":true,"dir":"C:\\Epic Games\\ManifoldGarden","namespace":"ns","itemId":"it","artifactId":"Lorikeet","version":"1"}
+not json
+"#;
+        let v = super::parse_v2(log);
+        assert_eq!(v.len(), 1);
+        assert_eq!(v[0]["complete"], true);
+        let (name, game) = super::epic_v2_name(&v[0], &serde_json::Value::Null);
+        assert_eq!(name, "Manifold Garden");
+        assert!(game);
+        let cat = serde_json::json!({"items":{"it":{"item":{"title":"Manifold Garden","categories":[{"path":"games"}]}}}});
+        assert_eq!(super::epic_v2_name(&v[0], &cat).0, "Manifold Garden");
+        let dlc = serde_json::json!({"items":{"it":{"item":{"title":"Pack","categories":[{"path":"addons"}]}}}});
+        assert!(!super::epic_v2_name(&v[0], &dlc).1);
     }
 }

@@ -124,10 +124,11 @@ pub fn steam_find(name: &str) -> Option<Match> {
 pub fn epic(item_id: &str) -> Option<Art> {
     let base = std::env::var("ProgramData").unwrap_or_else(|_| "C:\\ProgramData".into());
     let path = std::path::Path::new(&base).join("Epic\\EpicGamesLauncher\\Data\\Catalog\\catcache.bin");
-    let raw = std::fs::read(path).ok()?;
-    let json = b64_decode(&raw)?;
-    let v: Value = serde_json::from_slice(&json).ok()?;
-    let item = v.as_array()?.iter().find(|x| x.get("id").and_then(|i| i.as_str()) == Some(item_id))?;
+    let legacy = std::fs::read(path).ok().and_then(|raw| b64_decode(&raw)).and_then(|j| serde_json::from_slice::<Value>(&j).ok()).and_then(|v| {
+        v.as_array()?.iter().find(|x| x.get("id").and_then(|i| i.as_str()) == Some(item_id)).cloned()
+    });
+    // the rebuilt Epic launcher keeps its catalog in a JSON cache instead
+    let item = legacy.or_else(|| crate::games::epic_v2_catalog_item_pub(item_id))?;
     let imgs = item.get("keyImages")?.as_array()?;
     let pick = |types: &[&str]| {
         types.iter().find_map(|t| {
