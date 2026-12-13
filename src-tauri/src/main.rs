@@ -136,8 +136,16 @@ fn osk_hide(app: AppHandle) {
 // ---------- library ----------
 
 #[tauri::command]
-async fn scan_games() -> Vec<native::games::Game> {
-    native::games::scan()
+async fn scan_games(state: State<'_, AppState>) -> Result<Vec<native::games::Game>, ()> {
+    let games = native::games::scan();
+    native::input::set_game_dirs(&state.shared, games.iter().filter_map(|g| g.folder.clone()));
+    Ok(games)
+}
+
+/// The library's game folders, including games added by hand.
+#[tauri::command]
+fn set_game_dirs(state: State<AppState>, dirs: Vec<String>) {
+    native::input::set_game_dirs(&state.shared, dirs);
 }
 
 #[tauri::command]
@@ -1296,6 +1304,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            set_game_dirs,
             scan_games,
             scan_apps,
             launch,

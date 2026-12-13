@@ -716,6 +716,7 @@ async function loadGames(){
  GAMES.length=0;
  for(const g of list)GAMES.push(gameFrom(g));
  for(const c of CUSTOM)GAMES.push(gameFrom({id:c.id,name:c.name,source:'Added',launch_kind:'exe',launch_target:c.path,workdir:null,folder:c.path.replace(/\\[^\\]*$/,''),installed:c.added,last_played:0,custom:true}));
+ invoke('set_game_dirs',{dirs:GAMES.map(g=>g.folder).filter(Boolean)}).catch(()=>{});
  S.sel=Math.min(S.sel,9);S.lsel=0;S.scanned=true;render();queueArt(GAMES);
 }
 async function loadApps(){

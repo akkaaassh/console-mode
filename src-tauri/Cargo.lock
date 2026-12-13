@@ -498,7 +498,7 @@ dependencies = [
 
 [[package]]
 name = "console-mode"
-version = "0.8.0"
+version = "0.8.2"
 dependencies = [
  "cm-native",
  "serde",

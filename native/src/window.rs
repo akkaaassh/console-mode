@@ -153,6 +153,27 @@ pub fn is_fullscreen(h: isize) -> bool {
     }
 }
 
+/// A window with no title bar that fills most of its monitor: a borderless game
+/// running at a lower resolution than the screen (common on 4K TVs).
+pub fn is_borderless_large(h: isize) -> bool {
+    if !exists(h) {
+        return false;
+    }
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd(h), GWL_STYLE) as u32;
+        if style & WS_CAPTION == WS_CAPTION || style & WS_THICKFRAME != 0 {
+            return false;
+        }
+        let mut r: RECT = zeroed();
+        if GetWindowRect(hwnd(h), &mut r) == 0 {
+            return false;
+        }
+        let (_, _, mw, mh) = monitor_rect(h);
+        let (w, hgt) = (r.right - r.left, r.bottom - r.top);
+        mw > 0 && mh > 0 && w * 100 >= mw * 70 && hgt * 100 >= mh * 70
+    }
+}
+
 /// Size and position of the monitor that holds the given window (or the primary one).
 pub fn monitor_rect(h: isize) -> (i32, i32, i32, i32) {
     unsafe {

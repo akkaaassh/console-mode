@@ -56,6 +56,9 @@ pub struct Shared {
     pub app_hwnds: Mutex<Vec<isize>>,
     /// Open apps borderless full screen.
     pub fullscreen_apps: AtomicBool,
+    /// Install folders of the games in the library (lowercase, no trailing slash).
+    /// A window from a program inside one of them is always treated as a game.
+    pub game_dirs: Mutex<Vec<String>>,
 }
 
 impl Default for Shared {
@@ -76,6 +79,7 @@ impl Default for Shared {
             left_stick_mouse: AtomicBool::new(false),
             switcher_open: AtomicBool::new(false),
             extra: Mutex::new(Vec::new()),
+            game_dirs: Mutex::new(Vec::new()),
         }
     }
 }
@@ -220,7 +224,20 @@ fn classify(shared: &Shared, fg: isize) -> u8 {
     if game != 0 && fg == game {
         return MODE_GAME;
     }
-    if window::is_shell(fg) || !window::is_fullscreen(fg) {
+    if window::is_shell(fg) {
+        return MODE_DESKTOP;
+    }
+    // Anything run from a library game's folder is the game, whatever its window
+    // looks like (borderless at a lower resolution than the TV, windowed, and so on).
+    if let Some(path) = window::process_path(fg) {
+        let path = path.to_lowercase();
+        let hit = shared.game_dirs.lock().map(|d| d.iter().any(|g| in_dir(&path, g))).unwrap_or(false);
+        if hit {
+            shared.game_hwnd.store(fg, Ordering::SeqCst);
+            return MODE_GAME;
+        }
+    }
+    if !window::is_fullscreen(fg) && !window::is_borderless_large(fg) {
         return MODE_DESKTOP;
     }
     let proc = window::process_name(fg);
@@ -230,6 +247,29 @@ fn classify(shared: &Shared, fg: isize) -> u8 {
     // A full-screen window from anything else is treated as a game.
     shared.game_hwnd.store(fg, Ordering::SeqCst);
     MODE_GAME
+}
+
+fn in_dir(path: &str, dir: &str) -> bool {
+    path.len() > dir.len() + 1 && path.starts_with(dir) && matches!(path.as_bytes()[dir.len()], b'\\' | b'/')
+}
+
+/// Remembers where the library's games live. Folders that are too broad
+/// (a drive, or Program Files itself) are skipped so ordinary apps are never caught.
+pub fn set_game_dirs(shared: &Shared, dirs: impl IntoIterator<Item = String>) {
+    let mut v: Vec<String> = dirs
+        .into_iter()
+        .map(|d| d.trim().trim_end_matches(['\\', '/']).replace('/', "\\").to_lowercase())
+        .filter(|d| {
+            let parts = d.split('\\').filter(|p| !p.is_empty()).count();
+            let last = d.rsplit('\\').next().unwrap_or("");
+            parts >= 3 || (parts == 2 && !matches!(last, "program files" | "program files (x86)" | "windows" | "users" | "programdata" | "games" | "epic games" | "steamlibrary"))
+        })
+        .collect();
+    v.sort();
+    v.dedup();
+    if let Ok(mut d) = shared.game_dirs.lock() {
+        *d = v;
+    }
 }
 
 pub fn spawn<F>(shared: Arc<Shared>, cb: F)
@@ -619,4 +659,17 @@ pub fn pad_battery() -> Option<(Option<u8>, &'static str)> {
         });
     }
     None
+}
+
+#[cfg(test)]
+mod tests_dirs {
+    #[test]
+    fn game_dirs() {
+        let s = super::Shared::default();
+        super::set_game_dirs(&s, ["C:\\Users\\a\\Epic Games\\GTAV\\".to_string(), "D:\\".into(), "C:\\Program Files".into(), "D:\\Games\\Hades".into()]);
+        let d = s.game_dirs.lock().unwrap().clone();
+        assert_eq!(d, vec!["c:\\users\\a\\epic games\\gtav".to_string(), "d:\\games\\hades".into()]);
+        assert!(super::in_dir("c:\\users\\a\\epic games\\gtav\\gta5.exe", &d[0]));
+        assert!(!super::in_dir("c:\\users\\a\\epic games\\gtav2\\x.exe", &d[0]));
+    }
 }
