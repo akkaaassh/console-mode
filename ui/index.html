@@ -51,7 +51,8 @@ html.away *{animation-play-state:paused!important}
 .pk span,.ok span{position:absolute;right:8px;bottom:6px;font:600 11px Inter,sans-serif;color:#9fb0cf}
 .pk.flash{background:#fff;color:#05070d}
 /* home */
-.tiles{position:absolute;left:48px;top:84px;display:flex;gap:12px;align-items:flex-start;transition:transform .22s ease}
+.hstrip{position:absolute;left:0;right:0;top:44px;height:200px;-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 36px,#000 41px);mask-image:linear-gradient(90deg,transparent 0,transparent 36px,#000 41px);pointer-events:none}
+.tiles{position:absolute;left:48px;top:40px;display:flex;gap:12px;align-items:flex-start;transition:transform .24s cubic-bezier(.2,.8,.2,1);pointer-events:auto}
 .tile{flex:none;width:84px;height:84px;border-radius:12px;position:relative;transition:width .18s,height .18s}
 .tile.on{width:120px;height:120px;outline:3px solid #fff;outline-offset:3px;box-shadow:0 14px 36px rgba(0,0,0,.6)}
 .tile em{position:absolute;left:6px;bottom:6px;font:600 10px Inter;font-style:normal;background:#FF5C9A;color:#1a0610;padding:2px 6px;border-radius:8px}
@@ -419,6 +420,7 @@ function render(){S.heroBg=null;
  sc.style.display=S.screen==='desktop'?'none':'block';
  const keep=$('#setmain')?$('#setmain').scrollTop:0;
  if(fn)sc.innerHTML=fn();
+ const tl=sc.querySelector('.tiles[data-to]');if(tl){void tl.offsetWidth;tl.style.transition='';tl.style.transform=`translateX(${-tl.dataset.to}px)`}
  const sm=$('#setmain');if(sm){sm.scrollTop=keep;const f=sm.querySelector('.sf');if(f){const r=f.getBoundingClientRect(),R=sm.getBoundingClientRect(),sc2=(R.height/sm.offsetHeight)||1;if(r.bottom>R.bottom-40)sm.scrollTop+=(r.bottom-R.bottom+60)/sc2;else if(r.top<R.top+40)sm.scrollTop-=(R.top-r.top+60)/sc2}else if(S.set&&S.set.side)sm.scrollTop=0}
  const el=S.screen==='desktop'?$('#desk'):sc;
  if(S.last!==S.screen){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');S.last=S.screen}
@@ -923,7 +925,9 @@ function vHome(){
  S.heroBg=`${g.hero?fitBg(g.hero,fitOf(g,'hero'),16/9)+',':''}radial-gradient(90% 100% at 75% 35%,${g.c2} 0%,${g.c1} 45%,#05070d 100%)`;
  const onTiles=S.hz==='tiles';
  const tiles=list.map((x,i)=>`<button class="tile ${x.add?'add':''} ${i===cs?(onTiles?'on':'sel'):''}" data-act="sel:${i}" aria-label="${esc(x.t)}" style="background:${grad(x)}">${x.add?'+':!x.cover&&x.icon?`<img class="tic" src="${esc(x.icon)}" alt="" onerror="this.remove()">`:!x.cover?`<span style="position:absolute;left:8px;right:8px;top:8px;font:700 12px 'Space Grotesk',sans-serif;line-height:1.1;text-align:left">${esc(x.t)}</span>`:''}${S.game===x?'<em>Running</em>':''}</button>`).join('');
- const tx=48+cs*96,off=Math.max(0,tx-(1280-48-340)),nameLeft=tx-off;
+ // The selection frame stays on the first slot; the row slides through it.
+ const off=cs*96,nameLeft=48,key=S.htab+':'+list.length,from=S.hoffKey===key&&S.hoff!=null?S.hoff:off;
+ S.hoff=off;S.hoffKey=key;
  const pills=homePills().map((p,i)=>{
   if(p==='st')return statusHtml(kf('pills',i));
   if(p==='cont')return `<button class="pill ${kf('pills',i)}" data-act="pill:cont"><span class="pi" style="background:${grad(S.game)}">${ICON.play}</span><span class="pt"><small>${S.game.app?'Back to':'Continue'}</small><b>${esc(S.game.t)}</b></span></button>`;
@@ -942,7 +946,7 @@ function vHome(){
    <button class="ic ${kf('header',6)}" aria-label="Power" data-act="power">${ICON.power}</button>
    <span class="clk" style="font-size:19px;font-weight:500;margin-left:6px">${clock()}</span>
   </div></header>
- <div class="tiles" style="transform:translateX(${-off}px)">${tiles}</div>
+ <div class="hstrip"><div class="tiles" data-to="${off}" style="transition:none;transform:translateX(${-from}px)">${tiles}</div></div>
  <div class="tname" style="left:${nameLeft}px">${esc(g.t)}</div>
  <section style="position:absolute;left:48px;top:262px;width:620px;height:200px;display:flex;align-items:flex-end">
   ${g.logo?`<img class="logo" src="${esc(g.logo)}" alt="${esc(g.t)}" style="${logoStyle(fitOf(g,'logo'))}" onerror="this.remove()">`:''}
