@@ -106,26 +106,66 @@ fn show_osk(app: &AppHandle) {
     }
     native::window::show_no_activate(h);
     s.osk_open.store(true, Ordering::SeqCst);
+    // Over a program that reads the controller itself (Rockstar Games Launcher),
+    // the keyboard takes focus so that program stops moving its own pointer.
+    let fg = native::window::foreground();
+    if s.osk_target.load(Ordering::SeqCst) == 0 && fg != h && native::window::reads_controller(fg) {
+        s.osk_target.store(fg, Ordering::SeqCst);
+        native::window::set_activatable(h, true);
+        native::window::focus(h);
+    }
     let _ = app.emit_to("osk", "osk-open", ());
 }
 
-fn hide_osk(app: &AppHandle) {
+static OSK_TYPING: Mutex<()> = Mutex::new(());
+
+/// Types into the right window: straight away normally, or by handing focus
+/// back to the target for a moment when the keyboard is holding focus.
+fn osk_send(app: &AppHandle, key: String) {
     let s = shared(app);
-    if s.osk_open.swap(false, Ordering::SeqCst) {
-        native::window::hide(s.osk_hwnd.load(Ordering::SeqCst));
+    let target = s.osk_target.load(Ordering::SeqCst);
+    if target == 0 || !native::window::exists(target) {
+        send_key(&key);
+        return;
     }
+    let osk = s.osk_hwnd.load(Ordering::SeqCst);
+    std::thread::spawn(move || {
+        let _g = OSK_TYPING.lock();
+        native::window::focus(target);
+        std::thread::sleep(Duration::from_millis(45));
+        send_key(&key);
+        std::thread::sleep(Duration::from_millis(25));
+        native::window::focus(osk);
+    });
 }
 
-#[tauri::command]
-fn osk_key(key: String) {
-    match key.as_str() {
+fn send_key(key: &str) {
+    match key {
         "Backspace" => native::keys::tap(native::keys::VK_BACK),
         "Enter" => native::keys::tap(native::keys::VK_RETURN),
         "Tab" => native::keys::tap(native::keys::VK_TAB),
         "Left" => native::keys::tap(native::keys::VK_LEFT),
         "Right" => native::keys::tap(native::keys::VK_RIGHT),
-        _ => native::keys::type_text(&key),
+        _ => native::keys::type_text(key),
     }
+}
+
+fn hide_osk(app: &AppHandle) {
+    let s = shared(app);
+    if s.osk_open.swap(false, Ordering::SeqCst) {
+        let h = s.osk_hwnd.load(Ordering::SeqCst);
+        native::window::hide(h);
+        let target = s.osk_target.swap(0, Ordering::SeqCst);
+        if target != 0 {
+            native::window::set_activatable(h, false);
+            native::window::focus(target);
+        }
+    }
+}
+
+#[tauri::command]
+fn osk_key(app: AppHandle, key: String) {
+    osk_send(&app, key);
 }
 
 #[tauri::command]

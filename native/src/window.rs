@@ -79,6 +79,24 @@ pub fn make_no_activate(h: isize) {
     }
 }
 
+/// Lets a no-activate window take focus (true) or go back to never taking it (false).
+pub fn set_activatable(h: isize, on: bool) {
+    if exists(h) {
+        unsafe {
+            let ex = GetWindowLongPtrW(hwnd(h), GWL_EXSTYLE);
+            let ex = if on { ex & !(WS_EX_NOACTIVATE as isize) } else { ex | WS_EX_NOACTIVATE as isize };
+            SetWindowLongPtrW(hwnd(h), GWL_EXSTYLE, ex);
+        }
+    }
+}
+
+/// Programs that read the controller themselves even outside a game (the Rockstar
+/// Games Launcher moves its own pointer with the left stick). While the keyboard is
+/// open over one of these, the keyboard takes focus so the program stops listening.
+pub fn reads_controller(h: isize) -> bool {
+    process_path(h).map(|p| p.to_lowercase().contains("\\rockstar games\\")).unwrap_or(false)
+}
+
 /// Lower-case file name of the process that owns a window, e.g. "chrome.exe".
 pub fn process_name(h: isize) -> String {
     if !exists(h) {

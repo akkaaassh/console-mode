@@ -59,6 +59,9 @@ pub struct Shared {
     /// Install folders of the games in the library (lowercase, no trailing slash).
     /// A window from a program inside one of them is always treated as a game.
     pub game_dirs: Mutex<Vec<String>>,
+    /// While the keyboard holds focus away from a program that reads the controller
+    /// itself, the window that receives the typing.
+    pub osk_target: AtomicIsize,
 }
 
 impl Default for Shared {
@@ -80,6 +83,7 @@ impl Default for Shared {
             switcher_open: AtomicBool::new(false),
             extra: Mutex::new(Vec::new()),
             game_dirs: Mutex::new(Vec::new()),
+            osk_target: AtomicIsize::new(0),
         }
     }
 }
